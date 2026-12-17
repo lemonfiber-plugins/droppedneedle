@@ -1,0 +1,19 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "Both units, the one folder DroppedNeedle files downloads into, its one quality profile and MusicBrainz as its one metadata profile.",
+  "request": {"method": "POST", "path": "/lemonfiber/music.curate/v1/profiles", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": {
+      "metadata": [
+        {"id": 1, "name": "MusicBrainz"}
+      ],
+      "quality": [
+        {"id": 1, "name": "mp3_320 to lossless"}
+      ],
+      "root_folders": ["/data/conformance"],
+      "units": ["album", "artist"]
+    }
+  }
+}

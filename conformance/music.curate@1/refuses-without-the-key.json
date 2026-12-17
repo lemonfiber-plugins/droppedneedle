@@ -1,0 +1,6 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "The adapter refusing a caller presenting no key, before it asks DroppedNeedle anything.",
+  "request": {"method": "POST", "path": "/lemonfiber/music.curate/v1/lookup", "accept": "application/json"},
+  "response": {"status": 401}
+}
