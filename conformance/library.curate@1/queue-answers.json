@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "The queue answered unsupported: DroppedNeedle's API answers none in the shape a download client's is.",
+  "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/queue", "accept": "application/json"},
+  "response": {
+    "status": 500,
+    "headers": {"content-type": "application/problem+json"},
+    "json": {"detail": "DroppedNeedle's API answers no queue in the shape a download client's is", "type": "unsupported"}
+  }
+}

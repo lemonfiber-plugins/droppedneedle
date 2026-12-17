@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "No candidate for a reference that is no MusicBrainz id, answered without asking DroppedNeedle.",
+  "request": {"method": "POST", "path": "/lemonfiber/music.curate/v1/candidate", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_starts_with": "null"
+  }
+}

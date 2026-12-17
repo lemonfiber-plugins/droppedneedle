@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "Searching for upgrades answered unsupported: DroppedNeedle asks for an upgrade album by album, by its own id.",
+  "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/search_upgrades", "accept": "application/json"},
+  "response": {
+    "status": 500,
+    "headers": {"content-type": "application/problem+json"},
+    "json": {"detail": "DroppedNeedle's upgrades are asked for album by album, by its own id", "type": "unsupported"}
+  }
+}
