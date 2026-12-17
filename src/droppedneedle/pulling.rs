@@ -9,13 +9,11 @@ use lemonfiber_ports::service::{AggregatorAt, Failure, KnownAggregator, PullsInd
 use serde::Deserialize;
 use serde_json::json;
 
+use super::curating::{INDEXERS, SEARCH_BACKEND};
+use super::wire::{Backend, Indexer};
 use super::{unsupported, DroppedNeedle};
 
 const CONNECTION: &str = "/api/v3/settings/prowlarr/config";
-
-const BACKEND: &str = "/api/v3/settings/indexers/search-backend";
-
-const INDEXERS: &str = "/api/v3/settings/indexers";
 
 const SERVARR: &str = "servarr";
 
@@ -48,24 +46,6 @@ struct Connection {
     api_key: String,
 }
 
-#[derive(Deserialize)]
-struct Backend {
-    #[serde(default)]
-    backend: String,
-}
-
-#[derive(Deserialize)]
-struct Indexer {
-    #[serde(default)]
-    id: String,
-    #[serde(default)]
-    name: String,
-    #[serde(default)]
-    url: String,
-    #[serde(default)]
-    api_key: String,
-}
-
 impl DroppedNeedle {
     async fn own_indexers(&self) -> Result<Vec<Indexer>, Failure> {
         let listed: Vec<Indexer> = self
@@ -87,7 +67,10 @@ impl DroppedNeedle {
             )
             .await?;
         let backend: Backend = self
-            .read(BACKEND, "DroppedNeedle's search backend could not be read")
+            .read(
+                SEARCH_BACKEND,
+                "DroppedNeedle's search backend could not be read",
+            )
             .await?;
         Ok((connection.enabled
             && !connection.url.is_empty()
@@ -112,7 +95,7 @@ impl DroppedNeedle {
         .await?;
         self.write(
             Method::Put,
-            BACKEND,
+            SEARCH_BACKEND,
             Some(&json!({ "backend": PROWLARR_BACKEND })),
         )
         .await
