@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "A fresh DroppedNeedle: its Prowlarr connection is off and it searches its own indexers, none of them this adapter's, so it reads from no aggregator.",
+  "request": {"method": "POST", "path": "/lemonfiber/indexer.pull/v1/aggregators", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": []
+  }
+}

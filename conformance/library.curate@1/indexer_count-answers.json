@@ -1,10 +1,10 @@
 {
   "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
-  "note": "A fresh DroppedNeedle searching its own Newznab indexers, none of which is set up.",
+  "note": "DroppedNeedle searches through the Prowlarr the indexer.pull case set before this one, and its API counts no indexer of a Prowlarr, so this is unsupported.",
   "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/indexer_count", "accept": "application/json"},
   "response": {
-    "status": 200,
-    "headers": {"content-type": "application/json"},
-    "json": 0
+    "status": 500,
+    "headers": {"content-type": "application/problem+json"},
+    "json": {"detail": "DroppedNeedle searches through Prowlarr, whose indexers its API does not count", "type": "unsupported"}
   }
 }

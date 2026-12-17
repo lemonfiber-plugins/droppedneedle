@@ -5,6 +5,8 @@
   "response": {
     "status": 401,
     "headers": {"content-type": "application/json"},
-    "json": {"error": {"code": "UNAUTHORIZED", "message": "Not authenticated", "details": null}}
+    "json": {
+      "error": {"code": "UNAUTHORIZED", "details": null, "message": "Not authenticated"}
+    }
   }
 }
