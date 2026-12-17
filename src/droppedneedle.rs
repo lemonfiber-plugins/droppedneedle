@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 mod clients;
 mod collecting;
 mod curating;
+mod pulling;
 mod wire;
 
 /// What every failure is blamed on.

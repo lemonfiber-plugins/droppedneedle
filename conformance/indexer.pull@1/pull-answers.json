@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "DroppedNeedle asks its Prowlarr at every search, so reading its indexers again asks nothing of it.",
+  "request": {"method": "POST", "path": "/lemonfiber/indexer.pull/v1/pull", "accept": "application/json"},
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_starts_with": "null"
+  }
+}

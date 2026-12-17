@@ -1,7 +1,7 @@
 #:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/1e71ce1541d36eb421895f972cabe5312c3cfde9/contract/plugin-manifest.schema.json
 # DroppedNeedle, which the bundle neither ships nor offers, standing in for Lidarr as the
-# music curator. The adapter this repository builds speaks lemonfiber's library.curate
-# and music.curate contracts in front of it, through the API key it makes for itself on
+# music curator. The adapter this repository builds speaks lemonfiber's indexer.pull,
+# library.curate and music.curate contracts in front of it, through the API key it makes for itself on
 # the first run it makes, as an administrator lemonfiber minted.
 #
 # Contract: https://github.com/lemonfiber/spec/blob/main/20-architecture/contracts/plugin-manifest.md
@@ -46,10 +46,10 @@ digest      = "sha256:70437df6bcc38f3c7647096ddd1d5dfecba4d3bd9daaa7e9b8f5b6c301
 tag         = "main-e87a02e91e18"
 criticality = "core"
 reaches     = ""
-asks_for    = "Nothing beyond this machine. It answers lemonfiber's library.curate and music.curate contracts by calling DroppedNeedle, beside it, with the key DroppedNeedle made for the administrator lemonfiber minted."
+asks_for    = "Nothing beyond this machine. It answers lemonfiber's indexer.pull, library.curate and music.curate contracts by calling DroppedNeedle, beside it, with the key DroppedNeedle made for the administrator lemonfiber minted."
 config_path = "/config"
 listens     = 8080
-speaks      = ["library.curate@1", "music.curate@1.1"]
+speaks      = ["indexer.pull@1", "library.curate@1", "music.curate@1.1"]
 fronts      = "droppedneedle"
 provides    = ["library.curate", "music.curate"]
 outside     = { "music.curate@1/lookup-answers" = "api.brainzmash.cc" }
@@ -80,3 +80,8 @@ expect  = { status = 401, json_types = { error = "dict" } }
 service    = "droppedneedle"
 capability = "download.usenet"
 native     = ["sabnzbd", "nzbget"]
+
+[[ask]]
+service    = "droppedneedle"
+capability = "indexer.search"
+native     = ["servarr", "nzbhydra2"]

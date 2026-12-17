@@ -214,6 +214,14 @@ pub(super) struct Backend {
 #[derive(Deserialize)]
 pub(super) struct Indexer {
     #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub url: String,
+    #[serde(default)]
+    pub api_key: String,
+    #[serde(default)]
     pub enabled: bool,
 }
 

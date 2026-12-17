@@ -27,9 +27,9 @@ const BUNDLE: &str = "/api/v3/admin/support-bundle";
 
 const ASKED_COUNT: &str = "/api/v3/requests/active/count";
 
-const INDEXERS: &str = "/api/v3/settings/indexers";
+pub(super) const INDEXERS: &str = "/api/v3/settings/indexers";
 
-const SEARCH_BACKEND: &str = "/api/v3/settings/indexers/search-backend";
+pub(super) const SEARCH_BACKEND: &str = "/api/v3/settings/indexers/search-backend";
 
 const ALBUMS: &str = "/api/v3/library/albums";
 
