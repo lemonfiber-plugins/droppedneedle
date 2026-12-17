@@ -262,6 +262,13 @@ async fn a_candidate_is_the_album_or_artist_its_reference_names_or_none() {
         Some(None)
     );
     assert_eq!(
+        droppedneedle
+            .candidate(MusicUnit::Artist, "conformance")
+            .await
+            .ok(),
+        Some(None)
+    );
+    assert_eq!(
         sent(&http),
         [
             format!("Get /api/v3/albums/{OK_COMPUTER}/basic"),
