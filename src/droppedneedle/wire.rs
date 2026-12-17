@@ -1,0 +1,304 @@
+//! What DroppedNeedle's API answers, read as far as this adapter needs it.
+
+use lemonfiber_ports::service::{Candidate, CandidateState};
+use serde::Deserialize;
+
+/// The statuses DroppedNeedle answers an id it holds nothing for with: 404 for an id
+/// MusicBrainz does not know, 400 for one it refuses.
+pub(super) const NAMES_NOTHING: [u16; 2] = [400, 404];
+
+/// How many hyphen-separated groups a MusicBrainz id has, and how long each is.
+const MBID_GROUPS: [usize; 5] = [8, 4, 4, 4, 12];
+
+/// One page of one bucket of a search.
+#[derive(Deserialize)]
+pub(super) struct Searched {
+    #[serde(default)]
+    pub results: Vec<Hit>,
+}
+
+/// One hit of a search.
+#[derive(Deserialize)]
+pub(super) struct Hit {
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub artist: Option<String>,
+    #[serde(default)]
+    pub year: Option<i32>,
+    #[serde(default)]
+    pub musicbrainz_id: Option<String>,
+    #[serde(default)]
+    pub in_library: bool,
+    #[serde(default)]
+    pub requested: bool,
+}
+
+/// An album's header.
+#[derive(Deserialize)]
+pub(super) struct Album {
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub musicbrainz_id: String,
+    #[serde(default)]
+    pub artist_name: Option<String>,
+    #[serde(default)]
+    pub artist_id: Option<String>,
+    #[serde(default)]
+    pub year: Option<i32>,
+    #[serde(default)]
+    pub in_library: bool,
+    #[serde(default)]
+    pub requested: bool,
+}
+
+/// An artist's header.
+#[derive(Deserialize)]
+pub(super) struct Artist {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub musicbrainz_id: String,
+    #[serde(default)]
+    pub in_library: bool,
+    #[serde(default)]
+    pub followed: bool,
+}
+
+/// The artists the adapter's administrator follows.
+#[derive(Deserialize)]
+pub(super) struct Following {
+    #[serde(default)]
+    pub artists: Vec<Followed>,
+}
+
+/// One artist followed.
+#[derive(Deserialize)]
+pub(super) struct Followed {
+    #[serde(default)]
+    pub artist_mbid: String,
+}
+
+/// One page of an artist's discography as DroppedNeedle's release-type filters show it.
+#[derive(Deserialize)]
+pub(super) struct Releases {
+    #[serde(default)]
+    pub albums: Vec<Release>,
+    #[serde(default)]
+    pub has_more: bool,
+    #[serde(default)]
+    pub next_offset: Option<u32>,
+}
+
+/// One album of an artist's discography.
+#[derive(Deserialize)]
+pub(super) struct Release {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub first_release_date: Option<String>,
+    #[serde(default)]
+    pub year: Option<i32>,
+    #[serde(default)]
+    pub in_library: bool,
+    #[serde(default)]
+    pub requested: bool,
+}
+
+impl Release {
+    /// Whether it came out on or before `today`, a `YYYY-MM-DD` day.
+    pub fn out_by(&self, today: &str) -> bool {
+        self.first_release_date
+            .as_deref()
+            .is_some_and(|date| !date.is_empty() && date <= today)
+    }
+}
+
+/// The release groups of an artist the library holds.
+#[derive(Deserialize)]
+pub(super) struct Owned {
+    #[serde(default)]
+    pub items: Vec<OwnedRelease>,
+}
+
+/// One release group of an artist the library holds.
+#[derive(Deserialize)]
+pub(super) struct OwnedRelease {
+    #[serde(default)]
+    pub id: String,
+}
+
+/// What the library holds of one album.
+#[derive(Deserialize)]
+pub(super) struct Status {
+    #[serde(default)]
+    pub album_id: Option<String>,
+}
+
+/// One album the library holds, with the revisions a removal names.
+#[derive(Deserialize)]
+pub(super) struct Shelved {
+    #[serde(default)]
+    pub row_revision: i64,
+    #[serde(default)]
+    pub listing_revision: i64,
+}
+
+/// What an ask for an album or a batch of them came to.
+#[derive(Deserialize)]
+pub(super) struct Intake {
+    #[serde(default)]
+    pub success: bool,
+    #[serde(default)]
+    pub message: String,
+}
+
+/// One page of the albums the library holds.
+#[derive(Deserialize)]
+pub(super) struct Shelf {
+    #[serde(default)]
+    pub items: Vec<Listed>,
+    #[serde(default)]
+    pub next: Option<String>,
+}
+
+/// One album on a page of the library.
+#[derive(Deserialize)]
+pub(super) struct Listed {
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub year: Option<i32>,
+    #[serde(default)]
+    pub track_count: u32,
+}
+
+/// One library folder.
+#[derive(Deserialize)]
+pub(super) struct Root {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub path: String,
+    #[serde(default)]
+    pub policy: String,
+}
+
+/// The library folders, in DroppedNeedle's order.
+#[derive(Deserialize)]
+pub(super) struct Roots {
+    #[serde(default)]
+    pub library_roots: Vec<Root>,
+}
+
+/// The download policy's quality bounds.
+#[derive(Deserialize)]
+pub(super) struct Policy {
+    #[serde(default)]
+    pub quality_min: String,
+    #[serde(default)]
+    pub quality_max: String,
+}
+
+/// Where Usenet searches go.
+#[derive(Deserialize)]
+pub(super) struct Backend {
+    #[serde(default)]
+    pub backend: String,
+}
+
+/// One Newznab indexer.
+#[derive(Deserialize)]
+pub(super) struct Indexer {
+    #[serde(default)]
+    pub enabled: bool,
+}
+
+/// How many asks are live.
+#[derive(Deserialize)]
+pub(super) struct Counted {
+    #[serde(default)]
+    pub count: u64,
+}
+
+/// What a support bundle says of the release.
+#[derive(Deserialize)]
+pub(super) struct Bundle {
+    #[serde(default)]
+    pub version: String,
+}
+
+/// Whether `reference` is spelled as a MusicBrainz id: five groups of hexadecimal digits.
+pub(super) fn an_mbid(reference: &str) -> bool {
+    let groups: Vec<&str> = reference.split('-').collect();
+    groups.len() == MBID_GROUPS.len()
+        && groups.iter().zip(MBID_GROUPS).all(|(group, length)| {
+            group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
+}
+
+/// A year DroppedNeedle gives, where a candidate can hold it.
+pub(super) fn year(year: Option<i32>) -> Option<u16> {
+    year.and_then(|year| u16::try_from(year).ok())
+}
+
+/// An album, as a candidate stands.
+pub(super) fn album_state(in_library: bool, requested: bool) -> CandidateState {
+    if in_library {
+        CandidateState::Here
+    } else if requested {
+        CandidateState::Asked
+    } else {
+        CandidateState::MayAsk
+    }
+}
+
+/// An artist, as a candidate stands: partly here while the library holds any of it, since
+/// an artist is every album and those that come later.
+pub(super) fn artist_state(in_library: bool, followed: bool) -> CandidateState {
+    if in_library {
+        CandidateState::PartlyHere
+    } else if followed {
+        CandidateState::Asked
+    } else {
+        CandidateState::MayAsk
+    }
+}
+
+impl Album {
+    /// It as a candidate.
+    pub fn candidate(self) -> Candidate {
+        Candidate {
+            state: album_state(self.in_library, self.requested),
+            reference: self.musicbrainz_id,
+            name: self.title,
+            by: self.artist_name,
+            year: year(self.year),
+            cover: None,
+            format: None,
+            approximate: false,
+        }
+    }
+}
+
+impl Artist {
+    /// It as a candidate.
+    pub fn candidate(self) -> Candidate {
+        Candidate {
+            state: artist_state(self.in_library, self.followed),
+            reference: self.musicbrainz_id,
+            name: self.name,
+            by: None,
+            year: None,
+            cover: None,
+            format: None,
+            approximate: false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

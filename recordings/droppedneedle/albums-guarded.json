@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
+  "note": "The albums its library holds, asked for presenting nothing. A refusal is the pass: every route beneath /api/v3/ but its sign-in and setup answers only to a session or a key DroppedNeedle created.",
+  "request": {"method": "GET", "path": "/api/v3/library/albums"},
+  "response": {
+    "status": 401,
+    "headers": {"content-type": "application/json"},
+    "json": {"error": {"code": "UNAUTHORIZED", "message": "Not authenticated", "details": null}}
+  }
+}
