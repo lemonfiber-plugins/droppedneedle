@@ -29,12 +29,18 @@ itself, so that folder is the one root folder a request may name. Registering a 
 root folder adds a folder DroppedNeedle manages by itself, keeping every other library
 setting as it was.
 
+DroppedNeedle holds one SABnzbd and one NZBGet, and lemonfiber sets them. A client
+spoken to as `sabnzbd`, with an API key, is set as its SABnzbd and answers as `sabnzbd`;
+one spoken to as `nzbget`, with a username and password, is set as its NZBGet and
+answers as `nzbget`. Registering one turns it on with lemonfiber's category, keeping
+every other setting of it as it was. New downloads go to SABnzbd where it is set and on,
+else to NZBGet. A torrent client is refused: DroppedNeedle downloads no torrents.
+
 ## What it answers unsupported
 
 DroppedNeedle's API has no equivalent for these, so the adapter answers them
 unsupported rather than reach into its database or files:
 
-- download clients, which are set in DroppedNeedle's own settings;
 - choosing a music format, and its download policy, also set in its own settings;
 - searching for upgrades and reading what is below the cutoff;
 - custom formats, hard links, carrying records, the queue and probing releases;

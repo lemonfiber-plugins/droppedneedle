@@ -1,6 +1,7 @@
 //! `library.curate` as DroppedNeedle answers it: who it is, whether it wants anything, the
-//! albums it holds, its library folders, its one quality profile and how many indexers it
-//! searches; and every operation its API has no equivalent for, answered unsupported.
+//! albums it holds, its library folders and download clients, its one quality profile and
+//! how many indexers it searches; and every operation its API has no equivalent for,
+//! answered unsupported.
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::endpoint::form_encoded;
@@ -44,8 +45,6 @@ const REVISION: &str = "policy_revision";
 const ROOTS: &str = "library_roots";
 
 const MUSIC_ALONE: &str = "DroppedNeedle curates music alone";
-
-const NO_CLIENTS: &str = "DroppedNeedle's download clients are set in its own settings";
 
 const NO_FORMATS: &str = "DroppedNeedle holds no custom formats";
 
@@ -128,33 +127,33 @@ impl Client for DroppedNeedle {
         })
     }
 
-    async fn register_download_client(&self, _client: &DownloadClient) -> Result<(), Failure> {
-        Err(unsupported(NO_CLIENTS))
+    async fn register_download_client(&self, client: &DownloadClient) -> Result<(), Failure> {
+        self.register(client).await
     }
 
     async fn update_download_client(
         &self,
-        _id: &str,
-        _client: &DownloadClient,
+        id: &str,
+        client: &DownloadClient,
     ) -> Result<(), Failure> {
-        Err(unsupported(NO_CLIENTS))
+        self.update(id, client).await
     }
 
     async fn set_client_field(
         &self,
-        _id: &str,
-        _field: &str,
-        _value: Option<&str>,
+        id: &str,
+        field: &str,
+        value: Option<&str>,
     ) -> Result<(), Failure> {
-        Err(unsupported(NO_CLIENTS))
+        self.set_field(id, field, value).await
     }
 
-    async fn forget_download_client(&self, _id: &str) -> Result<(), Failure> {
-        Err(unsupported(NO_CLIENTS))
+    async fn forget_download_client(&self, id: &str) -> Result<(), Failure> {
+        self.forget(id).await
     }
 
     async fn test_download_clients(&self) -> Result<Vec<ClientProbe>, Failure> {
-        Err(unsupported(NO_CLIENTS))
+        self.test_clients().await
     }
 
     async fn register_root_folder(&self, folder: &RootFolder) -> Result<(), Failure> {
@@ -211,7 +210,7 @@ impl Client for DroppedNeedle {
     }
 
     async fn download_clients(&self) -> Result<Vec<RegisteredClient>, Failure> {
-        Err(unsupported(NO_CLIENTS))
+        self.held_clients().await
     }
 
     async fn quality_profiles(&self) -> Result<Vec<QualityProfile>, Failure> {
