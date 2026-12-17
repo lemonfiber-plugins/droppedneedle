@@ -41,7 +41,7 @@ else to NZBGet. A torrent client is refused: DroppedNeedle downloads no torrents
 DroppedNeedle's API has no equivalent for these, so the adapter answers them
 unsupported rather than reach into its database or files:
 
-- choosing a music format, and its download policy, also set in its own settings;
+- choosing a music format, and its download policy, set in its own settings;
 - searching for upgrades and reading what is below the cutoff;
 - custom formats, hard links, carrying records, the queue and probing releases;
 - every operation on a numbered title, and recounting events to an address;
