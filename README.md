@@ -7,7 +7,7 @@ curator. The bundle neither ships nor offers it: you install it from this reposi
 ## How lemonfiber carries it
 
 This repository holds DroppedNeedle's manifest and the adapter that speaks lemonfiber's
-`music.curate` and `library.curate` contracts in front of it: a Rust crate built on the
+`music.curate`, `library.curate` and `indexer.pull` contracts in front of it: a Rust crate built on the
 core's adapter kit, into the image `ghcr.io/lemonfiber-plugins/droppedneedle`,
 published from every commit on `main` and from each tag the release train cuts.
 
@@ -35,6 +35,13 @@ one spoken to as `nzbget`, with a username and password, is set as its NZBGet an
 answers as `nzbget`. Registering one turns it on with lemonfiber's category, keeping
 every other setting of it as it was. New downloads go to SABnzbd where it is set and on,
 else to NZBGet. A torrent client is refused: DroppedNeedle downloads no torrents.
+
+DroppedNeedle searches Usenet through the Prowlarr or NZBHydra2 lemonfiber names to it,
+over `indexer.pull`. A Prowlarr is set as its one Prowlarr connection, switched on with
+its address and key, and made the search backend. An NZBHydra2 is a Newznab indexer of its
+own, named after it and ending `(lemonfiber)`, saved over in place when lemonfiber names
+it again; every other indexer is the operator's and left as it is. DroppedNeedle asks
+either at every search, so reading its indexers again asks nothing of it.
 
 ## What it answers unsupported
 
