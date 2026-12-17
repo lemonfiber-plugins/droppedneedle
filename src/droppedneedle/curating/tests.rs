@@ -2,11 +2,10 @@ use lemonfiber_fixtures::http::Fake;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind};
 use lemonfiber_ports::service::{
-    AddPlan, Carried, Carrying as _, Catalogue as _, CatalogueEntry, Category, Credential,
-    CuratedTitle, CustomFormats as _, DownloadClient, Fulfilling as _, Identity, Importing as _,
-    Maintenance as _, MusicQuality as _, Pipeline as _, Protocol, QualityProfile,
-    QualityReleases as _, Queues as _, Record, Recounting as _, RegisteredFolder, RootFolder,
-    TitleRequest,
+    AddPlan, Carried, Carrying as _, Catalogue as _, CatalogueEntry, CuratedTitle,
+    CustomFormats as _, Fulfilling as _, Identity, Importing as _, Maintenance as _,
+    MusicQuality as _, Pipeline as _, QualityProfile, QualityReleases as _, Queues as _, Record,
+    Recounting as _, RegisteredFolder, RootFolder, TitleRequest,
 };
 use lemonfiber_ports::Client as _;
 use serde_json::json;
@@ -15,8 +14,8 @@ use super::super::testing::{
     answering, droppedneedle_in, json, kept, posted, refusal, sent, status, unsupported_for,
 };
 use super::{
-    MUSIC_ALONE, NOT_RECOUNTED, NO_CLIENTS, NO_FORMATS, NO_FORMAT_CHOICE, NO_HARDLINKS, NO_NUMBERS,
-    NO_QUEUE, NO_RECORDS, NO_RELEASES, NO_UPGRADES, PROWLARR_UNCOUNTED,
+    MUSIC_ALONE, NOT_RECOUNTED, NO_FORMATS, NO_FORMAT_CHOICE, NO_HARDLINKS, NO_NUMBERS, NO_QUEUE,
+    NO_RECORDS, NO_RELEASES, NO_UPGRADES, PROWLARR_UNCOUNTED,
 };
 
 const SETTINGS: &str = r#"{"library_roots":[{"id":"held","path":"/data/held","label":"Held","policy":"excluded","rules":[]}],
@@ -266,20 +265,6 @@ async fn library_settings_in_another_shape_or_a_save_it_refuses_are_refused() {
     assert!(refusal(droppedneedle.register_root_folder(&music).await).is_some());
 }
 
-fn client() -> DownloadClient {
-    DownloadClient {
-        name: "SABnzbd".to_owned(),
-        host: "sabnzbd".to_owned(),
-        port: 8080,
-        protocol: Protocol("sabnzbd".to_owned()),
-        credential: Credential::ApiKey("the-client-key".to_owned()),
-        category: Category {
-            field: "category".to_owned(),
-            value: "music".to_owned(),
-        },
-    }
-}
-
 fn plan() -> AddPlan {
     AddPlan {
         root_folder: "/data/media/music".to_owned(),
@@ -474,41 +459,6 @@ async fn every_operation_on_a_numbered_title_and_its_events_are_unsupported() {
             (
                 unsupported_for(droppedneedle.events(None, None, None, None).await),
                 NOT_RECOUNTED,
-            ),
-        ],
-        &http,
-    );
-}
-#[tokio::test]
-async fn its_download_clients_are_set_in_its_own_settings() {
-    let http = Fake::silent();
-    let kept = kept();
-    let droppedneedle = droppedneedle_in(&http, &kept);
-    nothing_asked(
-        vec![
-            (
-                unsupported_for(droppedneedle.register_download_client(&client()).await),
-                NO_CLIENTS,
-            ),
-            (
-                unsupported_for(droppedneedle.update_download_client("1", &client()).await),
-                NO_CLIENTS,
-            ),
-            (
-                unsupported_for(droppedneedle.set_client_field("1", "host", None).await),
-                NO_CLIENTS,
-            ),
-            (
-                unsupported_for(droppedneedle.forget_download_client("1").await),
-                NO_CLIENTS,
-            ),
-            (
-                unsupported_for(droppedneedle.test_download_clients().await),
-                NO_CLIENTS,
-            ),
-            (
-                unsupported_for(droppedneedle.download_clients().await),
-                NO_CLIENTS,
             ),
         ],
         &http,

@@ -75,3 +75,8 @@ every device that can reach it.
 """
 request = { method = "GET", path = "/api/v3/library/albums" }
 expect  = { status = 401, json_types = { error = "dict" } }
+
+[[ask]]
+service    = "droppedneedle"
+capability = "download.usenet"
+native     = ["sabnzbd", "nzbget"]

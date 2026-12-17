@@ -17,6 +17,7 @@ path = "src/main.rs"
 async-trait = "0.1"
 lemonfiber-adapter-kit = { git = "https://github.com/lemonfiber/lemonfiber", rev = "1e71ce1541d36eb421895f972cabe5312c3cfde9" }
 lemonfiber-contract = { git = "https://github.com/lemonfiber/lemonfiber", rev = "1e71ce1541d36eb421895f972cabe5312c3cfde9" }
+lemonfiber-error = { git = "https://github.com/lemonfiber/lemonfiber", rev = "1e71ce1541d36eb421895f972cabe5312c3cfde9" }
 lemonfiber-ports = { git = "https://github.com/lemonfiber/lemonfiber", rev = "1e71ce1541d36eb421895f972cabe5312c3cfde9" }
 reqwest = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }

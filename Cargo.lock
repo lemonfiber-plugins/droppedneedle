@@ -312,6 +312,7 @@ dependencies = [
  "axum",
  "lemonfiber-adapter-kit",
  "lemonfiber-contract",
+ "lemonfiber-error",
  "lemonfiber-fixtures",
  "lemonfiber-plugin",
  "lemonfiber-ports",

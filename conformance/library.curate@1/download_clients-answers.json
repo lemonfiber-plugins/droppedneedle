@@ -1,10 +1,17 @@
 {
   "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
-  "note": "Listing download clients answered unsupported: they are set in DroppedNeedle's own settings.",
+  "note": "That client, by the slot DroppedNeedle holds it in, where it is reached and the category it files under.",
   "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/download_clients", "accept": "application/json"},
   "response": {
-    "status": 500,
-    "headers": {"content-type": "application/problem+json"},
-    "json": {"detail": "DroppedNeedle's download clients are set in its own settings", "type": "unsupported"}
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": [
+      {
+        "category": {"field": "category", "value": "conformance"},
+        "host": "conformance-download",
+        "id": "<redacted>",
+        "port": 8080
+      }
+    ]
   }
 }
