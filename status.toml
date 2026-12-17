@@ -1,0 +1,15 @@
+# What this repository implements, one row per requirement (OPS-R74).
+#
+# `done` means the requirement is met in full by what is here, `partial` that this
+# repository holds its part and the rest lives elsewhere, `open` that nothing here
+# meets it yet. The release gate and the no-stubs gate read this file; a pull
+# request that changes whether a requirement is met changes its row.
+#
+# The contract `music.curate@1` is the core's (ARCH-R395); this adapter fills it, with
+# the `library.curate@1` operations DroppedNeedle's API answers, in front of
+# DroppedNeedle, the substitute that proves it (F14-R31).
+
+requirement = [
+  { id = "ARCH-R395", state = "partial" },
+  { id = "F14-R31", state = "partial" },
+]
