@@ -27,6 +27,8 @@ const SABNZBD_HELD: &str = r#"{"url":"http://sabnzbd:8080","api_key":"********",
 
 const NZBGET_HELD: &str = r#"{"url":"https://nzbget.example/nzbget","username":"nzbget","password":"********","category":"","downloads_mount":"/nzbget-downloads","enabled":false}"#;
 
+const COMPLETED: &str = "/data/downloads/complete/music";
+
 fn sabnzbd() -> DownloadClient {
     DownloadClient {
         name: "SABnzbd".to_owned(),
@@ -38,6 +40,7 @@ fn sabnzbd() -> DownloadClient {
             field: "musicCategory".to_owned(),
             value: "music".to_owned(),
         },
+        completed: Some(COMPLETED.to_owned()),
     }
 }
 
@@ -55,6 +58,7 @@ fn nzbget() -> DownloadClient {
             field: "musicCategory".to_owned(),
             value: "music".to_owned(),
         },
+        completed: Some(COMPLETED.to_owned()),
     }
 }
 
@@ -78,7 +82,7 @@ async fn a_sabnzbd_is_set_in_its_sabnzbd_settings_keeping_what_lemonfiber_does_n
             "url": "http://sabnzbd:8080",
             "api_key": "the-client-key",
             "category": "music",
-            "downloads_mount": "/sabnzbd-downloads",
+            "downloads_mount": COMPLETED,
             "enabled": true,
             "priority": 0,
         }))
@@ -102,7 +106,7 @@ async fn an_nzbget_is_set_in_its_nzbget_settings_with_its_name_and_password() {
             "username": "lemonfiber",
             "password": "the-client-password",
             "category": "music",
-            "downloads_mount": "/nzbget-downloads",
+            "downloads_mount": COMPLETED,
             "enabled": true,
         }))
     );
@@ -148,6 +152,52 @@ async fn a_torrent_client_and_a_credential_its_client_does_not_take_are_refused_
 }
 
 #[tokio::test]
+async fn a_client_handed_no_completed_folder_is_refused_naming_the_lemonfiber_that_hands_one() {
+    let http = Fake::silent();
+    let kept = kept();
+    let droppedneedle = droppedneedle_in(&http, &kept);
+    for unfoldered in [None, Some(String::new())] {
+        let client = DownloadClient {
+            completed: unfoldered,
+            ..sabnzbd()
+        };
+        assert_eq!(
+            unsupported_for(droppedneedle.register_download_client(&client).await).as_deref(),
+            Some(
+                "DroppedNeedle imports what SABnzbd finished from the folder its downloads complete into, which a newer lemonfiber hands it"
+            )
+        );
+        assert!(unsupported_for(
+            droppedneedle
+                .update_download_client("sabnzbd", &client)
+                .await
+        )
+        .is_some());
+    }
+    assert!(http.requests().is_empty());
+}
+
+#[tokio::test]
+async fn a_slot_holding_no_completed_folder_answers_none() {
+    let (droppedneedle, _, _kept) = answering(vec![
+        (
+            Method::Get,
+            SABNZBD,
+            json(r#"{"url":"http://sabnzbd:8080","category":"music","downloads_mount":""}"#),
+        ),
+        (Method::Get, NZBGET, json(NZBGET_UNSET)),
+    ]);
+    let held = droppedneedle.download_clients().await.ok();
+    assert_eq!(
+        held.as_deref().map(|held| held
+            .iter()
+            .map(|one| one.completed.clone())
+            .collect::<Vec<_>>()),
+        Some(vec![None])
+    );
+}
+
+#[tokio::test]
 async fn its_clients_are_each_set_slot_by_the_host_and_port_its_address_reaches() {
     let (droppedneedle, http, _kept) = answering(vec![
         (Method::Get, SABNZBD, json(SABNZBD_HELD)),
@@ -164,6 +214,7 @@ async fn its_clients_are_each_set_slot_by_the_host_and_port_its_address_reaches(
                     field: "category".to_owned(),
                     value: "music".to_owned(),
                 }),
+                completed: Some("/sabnzbd-downloads".to_owned()),
             },
             RegisteredClient {
                 id: "nzbget".to_owned(),
@@ -173,6 +224,7 @@ async fn its_clients_are_each_set_slot_by_the_host_and_port_its_address_reaches(
                     field: "category".to_owned(),
                     value: String::new(),
                 }),
+                completed: Some("/nzbget-downloads".to_owned()),
             },
         ])
     );

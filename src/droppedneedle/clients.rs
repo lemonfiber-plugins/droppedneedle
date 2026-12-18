@@ -21,6 +21,9 @@ const ENABLED: &str = "enabled";
 
 const USERNAME: &str = "username";
 
+/// The field DroppedNeedle reads a client's completed downloads from.
+const DOWNLOADS_MOUNT: &str = "downloads_mount";
+
 /// The field DroppedNeedle names a client's category by, the one field of a client it lets
 /// be set alone.
 const CATEGORY: &str = "category";
@@ -158,7 +161,18 @@ fn told(client: &DownloadClient) -> Result<(Slot, Map<String, Value>), Failure> 
         URL.to_owned(),
         json!(format!("{HTTP}{}:{}", client.host, client.port)),
     );
+    let Some(completed) = client
+        .completed
+        .as_deref()
+        .filter(|folder| !folder.is_empty())
+    else {
+        return Err(unsupported(&format!(
+            "DroppedNeedle imports what {} finished from the folder its downloads complete into, which a newer lemonfiber hands it",
+            slot.name()
+        )));
+    };
     told.insert(CATEGORY.to_owned(), json!(client.category.value));
+    told.insert(DOWNLOADS_MOUNT.to_owned(), json!(completed));
     told.insert(ENABLED.to_owned(), json!(true));
     Ok((slot, told))
 }
@@ -272,6 +286,9 @@ impl DroppedNeedle {
                         field: CATEGORY.to_owned(),
                         value: text(&settings, CATEGORY).to_owned(),
                     }),
+                    completed: Some(text(&settings, DOWNLOADS_MOUNT))
+                        .filter(|folder| !folder.is_empty())
+                        .map(str::to_owned),
                 });
             }
         }

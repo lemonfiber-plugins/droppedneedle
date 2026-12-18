@@ -166,7 +166,7 @@ async fn every_case_of_every_contract_spoken_is_recorded_and_read_as_the_core_re
     }
     assert_eq!(
         spoken,
-        ["indexer.pull@1", "library.curate@1", "music.curate@1.1"]
+        ["indexer.pull@1", "library.curate@1.10", "music.curate@1.1"]
     );
     let mut faults = Vec::new();
     for capability in lemonfiber_contract::capabilities::all() {

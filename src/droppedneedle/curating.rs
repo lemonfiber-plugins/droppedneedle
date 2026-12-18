@@ -8,12 +8,12 @@ use lemonfiber_adapter_kit::endpoint::form_encoded;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind, MUSIC};
 use lemonfiber_ports::service::{
-    AddPlan, Added, Carried, Carrying, Catalogue, CatalogueEntry, ClientProbe, CuratedTitle,
-    CustomFormats, CutoffUnmet, DownloadClient, Downloading, Failure, FoundItem, Fulfilling,
-    Grabbed, Heard, Identity, Importing, ItemPart, Maintenance, Matched, MusicQuality, Pipeline,
-    QualityProfile, QualityReleases, Queue, QueueItem, Queues, Record, Recounting,
-    RegisteredClient, RegisteredFolder, ReleaseProbe, RootFolder, Scored, StuckItem, TitleRequest,
-    TraceEvent,
+    AddPlan, Added, Carried, Carrying, Catalogue, CatalogueEntry, Clearing, ClientProbe,
+    CuratedFile, CuratedTitle, CustomFormats, CutoffUnmet, DeletedFile, DownloadClient,
+    Downloading, Failure, FoundItem, Fulfilling, Grabbed, Heard, Identity, Importing, ItemPart,
+    Maintenance, Matched, MusicQuality, Pipeline, QualityProfile, QualityReleases, Queue,
+    QueueItem, Queues, Record, Recounting, RegisteredClient, RegisteredFolder, ReleaseProbe,
+    RootFolder, Scored, StuckItem, TitleRequest, TraceEvent,
 };
 use lemonfiber_ports::Client;
 use serde_json::{json, Map, Value};
@@ -312,6 +312,22 @@ impl Carrying for DroppedNeedle {
 
     async fn carry(&self, _kind: Record, _item: &Carried) -> Result<(), Failure> {
         Err(unsupported(NO_RECORDS))
+    }
+}
+
+#[async_trait]
+impl Clearing for DroppedNeedle {
+    async fn files(&self, _kind: Kind, _id: i64) -> Result<Vec<CuratedFile>, Failure> {
+        Err(unsupported(MUSIC_ALONE))
+    }
+
+    async fn delete_files(
+        &self,
+        _kind: Kind,
+        _id: i64,
+        _files: &[i64],
+    ) -> Result<Vec<DeletedFile>, Failure> {
+        Err(unsupported(MUSIC_ALONE))
     }
 }
 

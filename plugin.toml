@@ -49,7 +49,7 @@ reaches     = ""
 asks_for    = "Nothing beyond this machine. It answers lemonfiber's indexer.pull, library.curate and music.curate contracts by calling DroppedNeedle, beside it, with the key DroppedNeedle made for the administrator lemonfiber minted."
 config_path = "/config"
 listens     = 8080
-speaks      = ["indexer.pull@1", "library.curate@1", "music.curate@1.1"]
+speaks      = ["indexer.pull@1", "library.curate@1.10", "music.curate@1.1"]
 fronts      = "droppedneedle"
 provides    = ["library.curate", "music.curate"]
 outside     = { "music.curate@1/lookup-answers" = "api.brainzmash.cc" }
