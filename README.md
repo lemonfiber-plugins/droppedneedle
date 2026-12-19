@@ -32,9 +32,13 @@ setting as it was.
 DroppedNeedle holds one SABnzbd and one NZBGet, and lemonfiber sets them. A client
 spoken to as `sabnzbd`, with an API key, is set as its SABnzbd and answers as `sabnzbd`;
 one spoken to as `nzbget`, with a username and password, is set as its NZBGet and
-answers as `nzbget`. Registering one turns it on with lemonfiber's category, keeping
-every other setting of it as it was. New downloads go to SABnzbd where it is set and on,
-else to NZBGet. A torrent client is refused: DroppedNeedle downloads no torrents.
+answers as `nzbget`. Registering one turns it on with lemonfiber's category and sets its
+downloads folder to the one lemonfiber hands it, the folder that category's completed
+downloads land in, so DroppedNeedle imports what the client finished; every other setting
+of it is kept as it was. A client handed no such folder is refused, naming the cure: a
+lemonfiber that hands it, one knowing `library.curate` at minor 10, which an older one
+refuses this plugin's manifest for by name. New downloads go to SABnzbd where it is set
+and on, else to NZBGet. A torrent client is refused: DroppedNeedle downloads no torrents.
 
 DroppedNeedle searches Usenet through the Prowlarr or NZBHydra2 lemonfiber names to it,
 over `indexer.pull`. A Prowlarr is set as its one Prowlarr connection, switched on with

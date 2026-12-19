@@ -29,7 +29,11 @@ pub fn about() -> About {
     About {
         speaks: vec![
             lemonfiber_contract::spoken(indexer::pull::CAPABILITY, indexer::pull::MAJOR),
-            lemonfiber_contract::spoken(library::curate::CAPABILITY, library::curate::MAJOR),
+            lemonfiber_contract::spoken_at(
+                library::curate::CAPABILITY,
+                library::curate::MAJOR,
+                lemonfiber_ports::service::COMPLETED_FROM,
+            ),
             lemonfiber_contract::spoken_at(
                 music::curate::CAPABILITY,
                 music::curate::MAJOR,

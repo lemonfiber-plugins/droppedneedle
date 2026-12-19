@@ -2,7 +2,7 @@ use lemonfiber_fixtures::http::Fake;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind};
 use lemonfiber_ports::service::{
-    AddPlan, Carried, Carrying as _, Catalogue as _, CatalogueEntry, CuratedTitle,
+    AddPlan, Carried, Carrying as _, Catalogue as _, CatalogueEntry, Clearing as _, CuratedTitle,
     CustomFormats as _, Fulfilling as _, Identity, Importing as _, Maintenance as _,
     MusicQuality as _, Pipeline as _, QualityProfile, QualityReleases as _, Queues as _, Record,
     Recounting as _, RegisteredFolder, RootFolder, TitleRequest,
@@ -327,6 +327,14 @@ async fn its_catalogue_of_series_and_films_and_its_upgrades_and_formats_are_unsu
             ),
             (
                 unsupported_for(droppedneedle.add(Kind::Tv, &entry(), &plan()).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.files(Kind::Movies, 1).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.delete_files(Kind::Tv, 1, &[2]).await),
                 MUSIC_ALONE,
             ),
             (

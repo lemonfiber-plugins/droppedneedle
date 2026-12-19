@@ -1,6 +1,6 @@
 {
   "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
-  "note": "That client, by the slot DroppedNeedle holds it in, where it is reached and the category it files under.",
+  "note": "That client, by the slot DroppedNeedle holds it in, where it is reached, the category it files under and the completed folder DroppedNeedle imports from.",
   "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/download_clients", "accept": "application/json"},
   "response": {
     "status": 200,
@@ -8,6 +8,7 @@
     "json": [
       {
         "category": {"field": "category", "value": "conformance"},
+        "completed": "/downloads/complete/conformance",
         "host": "conformance-download",
         "id": "<redacted>",
         "port": 8080
