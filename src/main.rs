@@ -45,7 +45,8 @@ async fn serve(settings: &Settings) -> Result<(), String> {
         )),
         &settings.configuration,
         Arc::new(Wall),
-    );
+    )
+    .mirrored(std::env::var(droppedneedle_adapter::droppedneedle::MIRROR_SETTING).ok());
     let listener = tokio::net::TcpListener::bind(&settings.listen)
         .await
         .map_err(|why| format!("{} could not be listened on: {why}", settings.listen))?;
