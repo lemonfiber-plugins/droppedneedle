@@ -52,7 +52,6 @@ listens     = 8080
 speaks      = ["indexer.pull@1", "library.curate@1.10", "music.curate@1.1"]
 fronts      = "droppedneedle"
 provides    = ["library.curate", "music.curate"]
-outside     = { "music.curate@1/lookup-answers" = "api.brainzmash.cc" }
 upstream    = { admin_password = { secret = "admin-password" } }
 
 [[secret]]
