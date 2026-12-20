@@ -32,7 +32,7 @@ pub fn about() -> About {
             lemonfiber_contract::spoken_at(
                 library::curate::CAPABILITY,
                 library::curate::MAJOR,
-                lemonfiber_ports::service::COMPLETED_FROM,
+                lemonfiber_ports::service::TEXT_IDS,
             ),
             lemonfiber_contract::spoken_at(
                 music::curate::CAPABILITY,
