@@ -30,9 +30,11 @@ fn tasks(each: &[String]) -> Vec<Answer> {
     ))
 }
 
-fn at(seconds: u64) -> Option<Instant> {
-    Some(Instant::from_seconds(seconds))
+const fn at(seconds: u64) -> Instant {
+    Instant::from_seconds(seconds)
 }
+
+type Read = (String, String, Option<u16>, bool, Option<bool>);
 
 #[tokio::test]
 async fn every_album_asked_of_it_is_held_once_by_its_release_group_live_asks_first() {
@@ -67,7 +69,7 @@ async fn every_album_asked_of_it_is_held_once_by_its_release_group_live_asks_fir
 
     let held = droppedneedle.library(MUSIC).await.unwrap_or_default();
 
-    let read: Vec<(String, String, Option<u16>, bool, Option<bool>)> = held
+    let read: Vec<Read> = held
         .into_iter()
         .map(|item| {
             (
@@ -169,7 +171,7 @@ async fn an_albums_tasks_tell_when_it_was_grabbed_and_how_each_download_ended() 
         .await
         .unwrap_or_default();
 
-    let begun = at(1_781_481_601);
+    let begun = Some(at(1_781_481_601));
     let told: Vec<(Outcome, Option<Instant>)> = history
         .into_iter()
         .map(|event| (event.outcome, event.at))
@@ -179,11 +181,11 @@ async fn an_albums_tasks_tell_when_it_was_grabbed_and_how_each_download_ended() 
         [
             (Outcome::Grabbed, begun),
             (Outcome::Grabbed, begun),
-            (Outcome::Imported, at(1_781_481_800)),
+            (Outcome::Imported, Some(at(1_781_481_800))),
             (Outcome::Grabbed, begun),
-            (Outcome::Imported, at(1_781_481_700)),
+            (Outcome::Imported, Some(at(1_781_481_700))),
             (Outcome::Grabbed, begun),
-            (Outcome::DownloadFailed, at(1_781_481_700)),
+            (Outcome::DownloadFailed, Some(at(1_781_481_700))),
             (Outcome::Grabbed, None),
         ]
     );
