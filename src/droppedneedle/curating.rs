@@ -356,7 +356,7 @@ impl MusicQuality for DroppedNeedle {
 impl Pipeline for DroppedNeedle {
     async fn library(&self, kind: TitleKind) -> Result<Vec<FoundItem>, Failure> {
         music_alone(kind)?;
-        self.asked().await
+        self.albums_asked().await
     }
 
     async fn find_items(&self, kind: TitleKind, term: &str) -> Result<Vec<FoundItem>, Failure> {

@@ -55,7 +55,7 @@ const NOT_AN_ALBUM: &str = "the id names no album DroppedNeedle was asked for";
 
 impl DroppedNeedle {
     /// Every album asked of DroppedNeedle, live asks first, each once.
-    pub(super) async fn asked(&self) -> Result<Vec<FoundItem>, Failure> {
+    pub(super) async fn albums_asked(&self) -> Result<Vec<FoundItem>, Failure> {
         let live: Asks = self.read(ACTIVE, THE_ASKS).await?;
         let mut asks = live.items;
         let mut page = 1;
@@ -89,11 +89,12 @@ impl DroppedNeedle {
 
     /// The download tasks DroppedNeedle ran for the album `id`, newest first.
     pub(super) async fn tasks_for(&self, id: &CuratorId) -> Result<Vec<Task>, Failure> {
-        self.tasks(&[("release_group_mbid", self.album(id)?)]).await
+        self.tasks(&[("release_group_mbid", self.release_group(id)?)])
+            .await
     }
 
     /// `id` as the release group's MusicBrainz id it names an album by.
-    fn album<'a>(&self, id: &'a CuratorId) -> Result<&'a str, Failure> {
+    fn release_group<'a>(&self, id: &'a CuratorId) -> Result<&'a str, Failure> {
         Some(id.as_str())
             .filter(|id| an_mbid(id))
             .ok_or_else(|| self.endpoint.refused(NOT_AN_ALBUM))
@@ -156,7 +157,7 @@ impl DroppedNeedle {
             Method::Post,
             &format!(
                 "{RETRY}/{}?{}",
-                self.album(id)?,
+                self.release_group(id)?,
                 form_encoded(&[("kind", ALBUM)])
             ),
             None,
