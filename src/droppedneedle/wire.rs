@@ -171,6 +171,8 @@ pub(super) struct Listed {
     #[serde(default)]
     pub title: String,
     #[serde(default)]
+    pub release_group_mbid: Option<String>,
+    #[serde(default)]
     pub year: Option<i32>,
     #[serde(default)]
     pub track_count: u32,
@@ -310,3 +312,56 @@ impl Artist {
 
 #[cfg(test)]
 mod tests;
+
+/// The asks DroppedNeedle holds live, or one page of those it settled.
+#[derive(Deserialize)]
+pub(super) struct Asks {
+    #[serde(default)]
+    pub items: Vec<Ask>,
+    #[serde(default)]
+    pub total_pages: u32,
+}
+
+/// One ask for an album or a track, named by its MusicBrainz id.
+#[derive(Deserialize)]
+pub(super) struct Ask {
+    pub musicbrainz_id: String,
+    #[serde(default)]
+    pub album_title: String,
+    #[serde(default)]
+    pub year: Option<i32>,
+    #[serde(default)]
+    pub request_kind: String,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub in_library: Option<bool>,
+}
+
+/// One page of DroppedNeedle's download tasks, newest first.
+#[derive(Deserialize)]
+pub(super) struct Tasks {
+    #[serde(default)]
+    pub items: Vec<Task>,
+}
+
+/// One download task, for one album's release group.
+#[derive(Deserialize)]
+pub(super) struct Task {
+    pub id: String,
+    pub release_group_mbid: String,
+    #[serde(default)]
+    pub album_title: String,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub created_at: f64,
+    #[serde(default)]
+    pub updated_at: f64,
+    #[serde(default)]
+    pub completed_at: Option<f64>,
+    #[serde(default)]
+    pub downloaded_bytes: i64,
+    #[serde(default)]
+    pub total_size_bytes: Option<i64>,
+}

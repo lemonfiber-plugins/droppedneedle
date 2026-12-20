@@ -18,6 +18,7 @@ mod clients;
 mod collecting;
 mod curating;
 mod pulling;
+mod tracing;
 mod wire;
 
 /// What every failure is blamed on.
