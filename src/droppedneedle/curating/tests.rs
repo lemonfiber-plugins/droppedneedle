@@ -3,7 +3,7 @@ use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind};
 use lemonfiber_ports::service::{
     AddPlan, Carried, Carrying as _, Catalogue as _, CatalogueEntry, Clearing as _, CuratedTitle,
-    CustomFormats as _, Fulfilling as _, Identity, Importing as _, Maintenance as _,
+    CuratorId, CustomFormats as _, Fulfilling as _, Identity, Importing as _, Maintenance as _,
     MusicQuality as _, Pipeline as _, QualityProfile, QualityReleases as _, Queues as _, Record,
     Recounting as _, RegisteredFolder, RootFolder, TitleRequest,
 };
@@ -12,10 +12,11 @@ use serde_json::json;
 
 use super::super::testing::{
     answering, droppedneedle_in, json, kept, posted, refusal, sent, status, unsupported_for,
+    OK_COMPUTER,
 };
 use super::{
-    MUSIC_ALONE, NOT_RECOUNTED, NO_FORMATS, NO_FORMAT_CHOICE, NO_HARDLINKS, NO_NUMBERS, NO_QUEUE,
-    NO_RECORDS, NO_RELEASES, NO_UPGRADES, PROWLARR_UNCOUNTED,
+    MUSIC_ALONE, NOT_RECOUNTED, NO_FORMATS, NO_FORMAT_CHOICE, NO_HARDLINKS, NO_QUEUE, NO_RECORDS,
+    NO_REGRAB, NO_RELEASES, NO_UPGRADES, PROWLARR_UNCOUNTED,
 };
 
 const SETTINGS: &str = r#"{"library_roots":[{"id":"held","path":"/data/held","label":"Held","policy":"excluded","rules":[]}],
@@ -60,7 +61,7 @@ async fn its_albums_are_its_music_titles_page_after_page_and_no_other_kind_is() 
         vec![
             lemonfiber_fixtures::http::Answer::reply(
                 200,
-                r#"{"items":[{"id":"1","title":"OK Computer","artist_name":"Radiohead","year":1997,"track_count":12}],"total":2,"next":"cursor-2"}"#,
+                r#"{"items":[{"id":"1","title":"OK Computer","release_group_mbid":"b1392450-e666-3926-a536-22c65f834433","artist_name":"Radiohead","year":1997,"track_count":12}],"total":2,"next":"cursor-2"}"#,
             ),
             lemonfiber_fixtures::http::Answer::reply(
                 200,
@@ -73,7 +74,7 @@ async fn its_albums_are_its_music_titles_page_after_page_and_no_other_kind_is() 
         Some(vec![
             CuratedTitle {
                 reference: 0,
-                id: None,
+                id: Some(CuratorId::from(OK_COMPUTER)),
                 title: "OK Computer".to_owned(),
                 year: Some(1997),
                 monitored: false,
@@ -330,11 +331,19 @@ async fn its_catalogue_of_series_and_films_and_its_upgrades_and_formats_are_unsu
                 MUSIC_ALONE,
             ),
             (
-                unsupported_for(droppedneedle.files(Kind::Movies, 1).await),
+                unsupported_for(
+                    droppedneedle
+                        .files(Kind::Movies, &CuratorId::from("1"))
+                        .await,
+                ),
                 MUSIC_ALONE,
             ),
             (
-                unsupported_for(droppedneedle.delete_files(Kind::Tv, 1, &[2]).await),
+                unsupported_for(
+                    droppedneedle
+                        .delete_files(Kind::Tv, &CuratorId::from("1"), &[CuratorId::from("2")])
+                        .await,
+                ),
                 MUSIC_ALONE,
             ),
             (
@@ -401,43 +410,21 @@ async fn hard_links_records_its_queue_releases_and_its_format_choice_are_unsuppo
 }
 
 #[tokio::test]
-async fn every_operation_on_a_numbered_title_and_its_events_are_unsupported() {
+async fn its_video_titles_regrabs_and_events_are_unsupported_and_every_trace_of_another_kind_is() {
     let http = Fake::silent();
     let kept = kept();
     let droppedneedle = droppedneedle_in(&http, &kept);
     let music = TitleKind::Music;
+    let books = TitleKind::Books;
+    let album = CuratorId::from(OK_COMPUTER);
     nothing_asked(
         vec![
-            (
-                unsupported_for(droppedneedle.library(music).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.find_items(music, "OK Computer").await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.item_history(music, 1).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.item_queue(music, 1).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.item_parts(music, 1, None).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.stuck_items(music).await),
-                NO_NUMBERS,
-            ),
             (
                 unsupported_for(droppedneedle.catalogued(Kind::Tv, 1).await),
                 MUSIC_ALONE,
             ),
             (
-                unsupported_for(droppedneedle.held_title(Kind::Tv, 1).await),
+                unsupported_for(droppedneedle.held_title(Kind::Tv, &album).await),
                 MUSIC_ALONE,
             ),
             (
@@ -445,28 +432,52 @@ async fn every_operation_on_a_numbered_title_and_its_events_are_unsupported() {
                 MUSIC_ALONE,
             ),
             (
-                unsupported_for(droppedneedle.search(music, 1).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.remove(Kind::Tv, 1).await),
+                unsupported_for(droppedneedle.remove(Kind::Tv, &album).await),
                 MUSIC_ALONE,
             ),
             (
-                unsupported_for(droppedneedle.downloading(music).await),
-                NO_NUMBERS,
+                unsupported_for(droppedneedle.unqueue(music, &album, true).await),
+                NO_REGRAB,
             ),
             (
-                unsupported_for(droppedneedle.unqueue(music, 1, true).await),
-                NO_NUMBERS,
-            ),
-            (
-                unsupported_for(droppedneedle.grab(music, 1, "OK Computer").await),
-                NO_NUMBERS,
+                unsupported_for(droppedneedle.grab(music, &album, "OK Computer").await),
+                NO_REGRAB,
             ),
             (
                 unsupported_for(droppedneedle.events(None, None, None, None).await),
                 NOT_RECOUNTED,
+            ),
+            (
+                unsupported_for(droppedneedle.library(books).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.find_items(books, "Dune").await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.item_history(books, &album).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.item_queue(books, &album).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.item_parts(books, &album, None).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.stuck_items(books).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.search(books, &album).await),
+                MUSIC_ALONE,
+            ),
+            (
+                unsupported_for(droppedneedle.downloading(books).await),
+                MUSIC_ALONE,
             ),
         ],
         &http,

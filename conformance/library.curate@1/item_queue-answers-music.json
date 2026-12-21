@@ -5,6 +5,6 @@
   "response": {
     "status": 500,
     "headers": {"content-type": "application/problem+json"},
-    "json": {"detail": "DroppedNeedle names each album by an id of its own, which is no number this asks by", "type": "unsupported"}
+    "json": {"detail": "the id names no album DroppedNeedle was asked for", "type": "refused"}
   }
 }

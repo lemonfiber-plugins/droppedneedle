@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/e674d95f9df0fbc2e3198f6e011362c8940ab9eb/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/d134cc7260343a1e851beae6153a90e01d67e262/contract/plugin-manifest.schema.json
 # DroppedNeedle, which the bundle neither ships nor offers, standing in for Lidarr as the
 # music curator. The adapter this repository builds speaks lemonfiber's indexer.pull,
 # library.curate and music.curate contracts in front of it, through the API key it makes for itself on
@@ -51,7 +51,7 @@ reaches     = ""
 asks_for    = "Nothing beyond this machine. It answers lemonfiber's indexer.pull, library.curate and music.curate contracts by calling DroppedNeedle, beside it, with the key DroppedNeedle made for the administrator lemonfiber minted."
 config_path = "/config"
 listens     = 8080
-speaks      = ["indexer.pull@1", "library.curate@1.10", "music.curate@1.1"]
+speaks      = ["indexer.pull@1", "library.curate@1.11", "music.curate@1.1"]
 fronts      = "droppedneedle"
 provides    = ["library.curate", "music.curate"]
 upstream    = { admin_password = { secret = "admin-password" } }

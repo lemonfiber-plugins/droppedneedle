@@ -9,7 +9,7 @@ use lemonfiber_ports::http::Method;
 use lemonfiber_ports::media::{Format, Kind, TitleKind, MUSIC};
 use lemonfiber_ports::service::{
     AddPlan, Added, Carried, Carrying, Catalogue, CatalogueEntry, Clearing, ClientProbe,
-    CuratedFile, CuratedTitle, CustomFormats, CutoffUnmet, DeletedFile, DownloadClient,
+    CuratedFile, CuratedTitle, CuratorId, CustomFormats, CutoffUnmet, DeletedFile, DownloadClient,
     Downloading, Failure, FoundItem, Fulfilling, Grabbed, Heard, Identity, Importing, ItemPart,
     Maintenance, Matched, MusicQuality, Pipeline, QualityProfile, QualityReleases, Queue,
     QueueItem, Queues, Record, Recounting, RegisteredClient, RegisteredFolder, ReleaseProbe,
@@ -20,7 +20,7 @@ use serde_json::{json, Map, Value};
 
 use super::collecting::{AUTOMATIC, LIBRARY, PROFILE};
 use super::wire::{Backend, Bundle, Counted, Indexer, Listed, Roots, Shelf};
-use super::{unsupported, DroppedNeedle};
+use super::{tracing, unsupported, DroppedNeedle};
 use crate::adapter::UPSTREAM;
 
 const BUNDLE: &str = "/api/v3/admin/support-bundle";
@@ -65,8 +65,8 @@ const NOT_RECOUNTED: &str = "DroppedNeedle posts nothing it does to an address";
 const PROWLARR_UNCOUNTED: &str =
     "DroppedNeedle searches through Prowlarr, whose indexers its API does not count";
 
-const NO_NUMBERS: &str =
-    "DroppedNeedle names each album by an id of its own, which is no number this asks by";
+const NO_REGRAB: &str =
+    "DroppedNeedle's API names no release a dropped download could be grabbed again by";
 
 impl DroppedNeedle {
     async fn shelf(&self) -> Result<Vec<Listed>, Failure> {
@@ -106,7 +106,7 @@ fn music_alone(kind: TitleKind) -> Result<(), Failure> {
 fn curated(listed: Listed) -> CuratedTitle {
     CuratedTitle {
         reference: 0,
-        id: None,
+        id: listed.release_group_mbid.map(CuratorId::from),
         year: listed.year.and_then(|year| u32::try_from(year).ok()),
         monitored: false,
         files: listed.track_count,
@@ -317,15 +317,15 @@ impl Carrying for DroppedNeedle {
 
 #[async_trait]
 impl Clearing for DroppedNeedle {
-    async fn files(&self, _kind: Kind, _id: i64) -> Result<Vec<CuratedFile>, Failure> {
+    async fn files(&self, _kind: Kind, _id: &CuratorId) -> Result<Vec<CuratedFile>, Failure> {
         Err(unsupported(MUSIC_ALONE))
     }
 
     async fn delete_files(
         &self,
         _kind: Kind,
-        _id: i64,
-        _files: &[i64],
+        _id: &CuratorId,
+        _files: &[CuratorId],
     ) -> Result<Vec<DeletedFile>, Failure> {
         Err(unsupported(MUSIC_ALONE))
     }
@@ -354,33 +354,58 @@ impl MusicQuality for DroppedNeedle {
 
 #[async_trait]
 impl Pipeline for DroppedNeedle {
-    async fn library(&self, _kind: TitleKind) -> Result<Vec<FoundItem>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn library(&self, kind: TitleKind) -> Result<Vec<FoundItem>, Failure> {
+        music_alone(kind)?;
+        self.albums_asked().await
     }
 
-    async fn find_items(&self, _kind: TitleKind, _term: &str) -> Result<Vec<FoundItem>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn find_items(&self, kind: TitleKind, term: &str) -> Result<Vec<FoundItem>, Failure> {
+        let needle = term.to_lowercase();
+        Ok(self
+            .library(kind)
+            .await?
+            .into_iter()
+            .filter(|item| item.title.to_lowercase().contains(&needle))
+            .collect())
     }
 
-    async fn item_history(&self, _kind: TitleKind, _id: i64) -> Result<Vec<TraceEvent>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn item_history(
+        &self,
+        kind: TitleKind,
+        id: &CuratorId,
+    ) -> Result<Vec<TraceEvent>, Failure> {
+        music_alone(kind)?;
+        Ok(self
+            .tasks_for(id)
+            .await?
+            .iter()
+            .flat_map(tracing::events)
+            .collect())
     }
 
-    async fn item_queue(&self, _kind: TitleKind, _id: i64) -> Result<Vec<QueueItem>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn item_queue(&self, kind: TitleKind, id: &CuratorId) -> Result<Vec<QueueItem>, Failure> {
+        music_alone(kind)?;
+        Ok(self
+            .tasks_for(id)
+            .await?
+            .iter()
+            .filter_map(tracing::queued)
+            .collect())
     }
 
     async fn item_parts(
         &self,
-        _kind: TitleKind,
-        _id: i64,
+        kind: TitleKind,
+        _id: &CuratorId,
         _season: Option<u32>,
     ) -> Result<Vec<ItemPart>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+        music_alone(kind)?;
+        Ok(Vec::new())
     }
 
-    async fn stuck_items(&self, _kind: TitleKind) -> Result<Vec<StuckItem>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn stuck_items(&self, kind: TitleKind) -> Result<Vec<StuckItem>, Failure> {
+        music_alone(kind)?;
+        self.stuck().await
     }
 }
 
@@ -399,7 +424,11 @@ impl Fulfilling for DroppedNeedle {
         Ok(self.shelf().await?.into_iter().map(curated).collect())
     }
 
-    async fn held_title(&self, _kind: Kind, _id: i64) -> Result<Option<CuratedTitle>, Failure> {
+    async fn held_title(
+        &self,
+        _kind: Kind,
+        _id: &CuratorId,
+    ) -> Result<Option<CuratedTitle>, Failure> {
         Err(unsupported(MUSIC_ALONE))
     }
 
@@ -407,29 +436,36 @@ impl Fulfilling for DroppedNeedle {
         Err(unsupported(MUSIC_ALONE))
     }
 
-    async fn search(&self, _kind: TitleKind, _id: i64) -> Result<(), Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn search(&self, kind: TitleKind, id: &CuratorId) -> Result<(), Failure> {
+        music_alone(kind)?;
+        self.asked_again(id).await
     }
 
-    async fn remove(&self, _kind: Kind, _id: i64) -> Result<(), Failure> {
+    async fn remove(&self, _kind: Kind, _id: &CuratorId) -> Result<(), Failure> {
         Err(unsupported(MUSIC_ALONE))
     }
 
-    async fn downloading(&self, _kind: TitleKind) -> Result<Vec<Downloading>, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn downloading(&self, kind: TitleKind) -> Result<Vec<Downloading>, Failure> {
+        music_alone(kind)?;
+        self.under_way().await
     }
 
     async fn unqueue(
         &self,
         _kind: TitleKind,
-        _id: i64,
+        _id: &CuratorId,
         _blocklist: bool,
     ) -> Result<String, Failure> {
-        Err(unsupported(NO_NUMBERS))
+        Err(unsupported(NO_REGRAB))
     }
 
-    async fn grab(&self, _kind: TitleKind, _id: i64, _release: &str) -> Result<Grabbed, Failure> {
-        Err(unsupported(NO_NUMBERS))
+    async fn grab(
+        &self,
+        _kind: TitleKind,
+        _id: &CuratorId,
+        _release: &str,
+    ) -> Result<Grabbed, Failure> {
+        Err(unsupported(NO_REGRAB))
     }
 }
 
