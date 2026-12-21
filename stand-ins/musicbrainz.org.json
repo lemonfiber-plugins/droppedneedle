@@ -1,0 +1,397 @@
+{
+  "port": 80,
+  "tls": false,
+  "headers": {},
+  "answers": [
+    {
+      "method": "GET",
+      "path": "/ws/2/release-group",
+      "query": "query=releasegroup%3A%22conformance%22%5E3+OR+release%3A%22conformance%22%5E2+OR+%28%28releasegroup%3Aconformance%5E2+OR+artist%3Aconformance%5E0.5%29%29",
+      "status": 200,
+      "body": {
+        "created": "2026-12-20T17:04:54.525Z",
+        "count": 0,
+        "offset": 0,
+        "release-groups": []
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/ws/2/release-group",
+      "query": "fmt=json",
+      "status": 200,
+      "body": {
+        "created": "2026-12-20T17:07:49.562Z",
+        "count": 6,
+        "offset": 0,
+        "release-groups": [
+          {
+            "id": "c684a8bb-fa16-4e25-a096-5f1c6f654b87",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "score": 100,
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "artist-credit-id": "55198698-d737-3a30-8c1d-c66afe7ee028",
+            "count": 2,
+            "title": "Concordance",
+            "first-release-date": "2021-09-03",
+            "primary-type": "Album",
+            "artist-credit": [
+              {
+                "joinphrase": " & ",
+                "name": "Susan Howe",
+                "artist": {
+                  "id": "c7d4755c-3113-4bd5-95a4-7491fdcfb7c3",
+                  "name": "Susan Howe",
+                  "sort-name": "Howe, Susan"
+                }
+              },
+              {
+                "name": "David Grubbs",
+                "artist": {
+                  "id": "f72e65e9-3ee7-4dce-9c53-5dc6221f6cd3",
+                  "name": "David Grubbs",
+                  "sort-name": "Grubbs, David",
+                  "disambiguation": "American guitarist",
+                  "aliases": [
+                    {
+                      "sort-name": "Grubbs, David Evans",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "David Evans Grubbs",
+                      "locale": null,
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "59848fb7-0721-4aaa-bf30-518ab30c58f6",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Concordance",
+                "status": "Official"
+              },
+              {
+                "id": "cd7cd5fe-f9bf-45c7-88a8-8e7b4349b128",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Concordance",
+                "status": "Official"
+              }
+            ]
+          },
+          {
+            "id": "9c6480df-1515-45fd-a3f3-a140ba2485c3",
+            "type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "score": 100,
+            "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+            "artist-credit-id": "ef5cd666-f442-4fdd-84d9-bc65aa5774f8",
+            "count": 1,
+            "title": "Carformance",
+            "first-release-date": "2021-09-29",
+            "primary-type": "Single",
+            "artist-credit": [
+              {
+                "joinphrase": " feat. ",
+                "name": "Weyron",
+                "artist": {
+                  "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+                  "name": "Weyron",
+                  "sort-name": "Weyron",
+                  "aliases": [
+                    {
+                      "sort-name": "Simo, Csaba",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Csaba Simo",
+                      "locale": "en",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "Simó, Csaba",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Csaba Simó",
+                      "locale": "en",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "Simó, Csaba",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Simó Csaba",
+                      "locale": "hu",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    }
+                  ]
+                }
+              },
+              {
+                "joinphrase": " & ",
+                "name": "T. Danny",
+                "artist": {
+                  "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+                  "name": "T. Danny",
+                  "sort-name": "T. Danny",
+                  "disambiguation": "Hungarian rapper",
+                  "aliases": [
+                    {
+                      "sort-name": "T.Danny",
+                      "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                      "name": "T.Danny",
+                      "locale": null,
+                      "type": "Artist name",
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "Telegdy, Daniel Marton",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Daniel Marton Telegdy",
+                      "locale": "en",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": "1998-10-25",
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "Telegdy, Dániel Márton",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Dániel Márton Telegdy",
+                      "locale": "en",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": "1998-10-25",
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "Telegdy, Dániel Márton",
+                      "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                      "name": "Telegdy Dániel Márton",
+                      "locale": "hu",
+                      "type": "Legal name",
+                      "primary": null,
+                      "begin-date": "1998-10-25",
+                      "end-date": null
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "KKevin",
+                "artist": {
+                  "id": "36eb3876-16be-4814-b923-9dc11e555c81",
+                  "name": "KKevin",
+                  "sort-name": "KKevin",
+                  "disambiguation": "Hungarian new school hip-hop rapper"
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "bfd6dcdd-c7b7-4f71-8253-34f01a9576e0",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Carformance",
+                "status": "Official"
+              }
+            ]
+          },
+          {
+            "id": "965411cf-1d5c-4c86-9ebe-22b44079f181",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "score": 67,
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "artist-credit-id": "672f8132-b0c9-32bb-9975-79d448c73647",
+            "count": 1,
+            "title": "La concordance des temps",
+            "first-release-date": "1991",
+            "primary-type": "Album",
+            "artist-credit": [
+              {
+                "name": "Trio Violon",
+                "artist": {
+                  "id": "aa547f9e-e8c0-4041-a137-700b16c13788",
+                  "name": "Trio Violon",
+                  "sort-name": "Trio Violon",
+                  "disambiguation": "french fiddle players group"
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "bcebbee0-27e9-4580-8961-91dc8ffc4138",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "La concordance des temps",
+                "status": "Official"
+              }
+            ]
+          },
+          {
+            "id": "2a1bc9c9-dd36-303b-860a-012b9a173ec4",
+            "type-id": "4fc3be2b-de1e-396b-a933-beb8f1607a22",
+            "score": 66,
+            "primary-type-id": "4fc3be2b-de1e-396b-a933-beb8f1607a22",
+            "artist-credit-id": "39870f28-0220-31bb-8491-1acb67df1b7d",
+            "count": 1,
+            "title": "Press Conferance Mexico 1992",
+            "first-release-date": "1997",
+            "primary-type": "Other",
+            "secondary-types": [
+              "Interview"
+            ],
+            "secondary-type-ids": [
+              "12af3f5e-ce2a-3941-8b93-d482884031e5"
+            ],
+            "artist-credit": [
+              {
+                "name": "U2",
+                "artist": {
+                  "id": "a3cb23fc-acd3-4ce0-8f36-1e5aa6a18432",
+                  "name": "U2",
+                  "sort-name": "U2",
+                  "disambiguation": "Irish rock band",
+                  "aliases": [
+                    {
+                      "sort-name": "U2",
+                      "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                      "name": "U2",
+                      "locale": "en",
+                      "type": "Artist name",
+                      "primary": true,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "유투",
+                      "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                      "name": "유투",
+                      "locale": "ko",
+                      "type": "Artist name",
+                      "primary": true,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "U2 Kiwi",
+                      "name": "U2 Kiwi",
+                      "locale": null,
+                      "type": null,
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    },
+                    {
+                      "sort-name": "U2 - Until The",
+                      "name": "U2 - Until The",
+                      "locale": null,
+                      "type": null,
+                      "primary": null,
+                      "begin-date": null,
+                      "end-date": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "15f43b53-3f3f-4912-9765-31b58dced772",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Press Conferance Mexico 1992",
+                "status": "Official"
+              }
+            ],
+            "tags": [
+              {
+                "count": 1,
+                "name": "interview"
+              },
+              {
+                "count": 1,
+                "name": "non-music"
+              }
+            ]
+          },
+          {
+            "id": "0459b0db-439f-4a72-8aae-d6f46ca47cc8",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "score": 7,
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "artist-credit-id": "73a76d58-3420-3953-ab97-3a6aa6a803fa",
+            "count": 1,
+            "title": "Spellings",
+            "first-release-date": "1993",
+            "primary-type": "Album",
+            "artist-credit": [
+              {
+                "name": "Frisque Concordance",
+                "artist": {
+                  "id": "08df8d23-2984-4c68-b588-8f710e0fb6f4",
+                  "name": "Frisque Concordance",
+                  "sort-name": "Frisque Concordance"
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "c9dd2375-f17b-4a05-8272-e95f18f8beca",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Spellings",
+                "status": "Official"
+              }
+            ],
+            "tags": [
+              {
+                "count": 1,
+                "name": "jazz"
+              },
+              {
+                "count": 1,
+                "name": "free improvisation"
+              }
+            ]
+          },
+          {
+            "id": "ac2ad2a9-8164-4570-9424-3fbcdc142b00",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "score": 6,
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "artist-credit-id": "72ea9060-e994-4777-a85b-74b122fbff94",
+            "count": 1,
+            "title": "Incremental",
+            "first-release-date": "2017-04-28",
+            "primary-type": "Album",
+            "artist-credit": [
+              {
+                "name": "The Concordance Model",
+                "artist": {
+                  "id": "f5de5bde-6fe4-4c08-b599-eb35bec1836a",
+                  "name": "The Concordance Model",
+                  "sort-name": "Concordance Model, The",
+                  "disambiguation": "Austrian based progrock recording project."
+                }
+              }
+            ],
+            "releases": [
+              {
+                "id": "b248d5e4-a15d-4e18-8348-fa1510a780ae",
+                "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+                "title": "Incremental",
+                "status": "Official"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
