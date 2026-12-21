@@ -36,6 +36,7 @@ fn first_run(setup_status: &str, login: Vec<Answer>) -> (DroppedNeedle, Arc<Fake
         (Method::Post, "/api/v3/auth/setup", status(201, SESSION)),
         (Method::Post, "/api/v3/auth/login", login),
         (Method::Post, "/api/v3/admin/api-keys", status(201, &made())),
+        (Method::Put, "/api/v3/settings/musicbrainz", json("{}")),
         (Method::Get, "/health", json(r#"{"status":"ok"}"#)),
         (Method::Get, "/api/v3/me", json(r#"{"role":"admin"}"#)),
     ]);
@@ -303,4 +304,62 @@ fn the_day_is_read_from_its_clock() {
     let http = Fake::silent();
     let kept = kept();
     assert_eq!(droppedneedle_in(&http, &kept).today(), "2026-06-15");
+}
+
+#[tokio::test]
+async fn a_first_run_given_a_mirror_points_droppedneedle_at_it_before_its_key_is_kept() {
+    let (droppedneedle, http, kept) = first_run(
+        r#"{"setup_required":true,"code_required":false}"#,
+        json(SESSION),
+    );
+    let droppedneedle = droppedneedle.mirrored(Some("http://musicbrainz.org:80/".to_owned()));
+
+    assert!(droppedneedle.answers().await);
+    assert_eq!(
+        posted(&http, Method::Put, "/api/v3/settings/musicbrainz"),
+        Some(serde_json::json!({
+            "source_mode": "mirror",
+            "api_url": "http://musicbrainz.org:80/ws/2",
+            "rate_limit": 0,
+            "community_acknowledged": false,
+        }))
+    );
+    assert!(headers(&http, "/api/v3/settings/musicbrainz").contains(&(
+        "Authorization".to_owned(),
+        "Bearer session-token".to_owned()
+    )));
+    let order = sent(&http);
+    let at = |asked: &str| order.iter().position(|one| one == asked);
+    assert!(at("Post /api/v3/admin/api-keys") < at("Put /api/v3/settings/musicbrainz"));
+    assert!(at("Put /api/v3/settings/musicbrainz") < at("Get /api/v3/me"));
+    assert!(kept_key(&kept).is_some());
+}
+
+#[tokio::test]
+async fn a_mirror_droppedneedle_refuses_keeps_no_key_and_one_never_given_is_never_set() {
+    let http = Fake::by_route_in_turn(vec![
+        (
+            Method::Get,
+            "/api/v3/auth/setup/status",
+            json(r#"{"setup_required":true,"code_required":false}"#),
+        ),
+        (Method::Post, "/api/v3/auth/setup", status(201, SESSION)),
+        (Method::Post, "/api/v3/admin/api-keys", status(201, &made())),
+        (Method::Put, "/api/v3/settings/musicbrainz", status(422, "")),
+        (Method::Get, "/health", json(r#"{"status":"ok"}"#)),
+    ]);
+    let refused_kept = kept();
+    let refused =
+        droppedneedle_in(&http, &refused_kept).mirrored(Some("http://mirror:80".to_owned()));
+
+    assert!(!refused.answers().await);
+    assert_eq!(kept_key(&refused_kept), None);
+
+    let (unmirrored, http, _kept) = first_run(
+        r#"{"setup_required":true,"code_required":false}"#,
+        json(SESSION),
+    );
+    let unmirrored = unmirrored.mirrored(Some(String::new()));
+    assert!(unmirrored.answers().await);
+    assert!(!sent(&http).iter().any(|one| one.contains("/settings/")));
 }

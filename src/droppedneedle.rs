@@ -59,6 +59,18 @@ const NEVER: &str = "never";
 
 const BEARER: &str = "bearer";
 
+/// The variable naming the MusicBrainz mirror DroppedNeedle is pointed at on its first run,
+/// which only a recording sets.
+pub const MIRROR_SETTING: &str = "MUSICBRAINZ_MIRROR";
+
+const MUSICBRAINZ: &str = "/api/v3/settings/musicbrainz";
+
+const MIRROR: &str = "mirror";
+
+const MIRROR_API: &str = "/ws/2";
+
+const UNLIMITED: u32 = 0;
+
 /// What DroppedNeedle answers a sign-in whose name or password it does not hold.
 const REFUSED_SIGN_IN: u16 = 401;
 
@@ -95,6 +107,7 @@ pub struct DroppedNeedle {
     held: Arc<dyn Holding>,
     kept: PathBuf,
     clock: Arc<dyn Clock>,
+    mirror: Option<String>,
 }
 
 impl DroppedNeedle {
@@ -113,6 +126,17 @@ impl DroppedNeedle {
             held,
             kept: kept.to_path_buf(),
             clock,
+            mirror: None,
+        }
+    }
+
+    /// The same DroppedNeedle, pointed on its first run at the MusicBrainz mirror at
+    /// `mirror`, an address `<scheme>://<host>:<port>`, where there is one.
+    #[must_use]
+    pub fn mirrored(self, mirror: Option<String>) -> Self {
+        Self {
+            mirror: mirror.filter(|mirror| !mirror.is_empty()),
+            ..self
         }
     }
 
@@ -209,7 +233,8 @@ impl DroppedNeedle {
     }
 
     /// Make DroppedNeedle's first run as the adapter's administrator where nobody has, or
-    /// sign in as it, have DroppedNeedle make a key with full access, and keep that key.
+    /// sign in as it, have DroppedNeedle make a key with full access, point it at the
+    /// MusicBrainz mirror where the adapter was given one, and keep that key.
     async fn established(&self) -> Result<String, Failure> {
         let password = self.held.key().map_err(|why| {
             self.endpoint.refused(&format!(
@@ -244,6 +269,7 @@ impl DroppedNeedle {
         let Some(session) = session.token.filter(|token| !token.is_empty()) else {
             return Err(self.endpoint.refused("DroppedNeedle gave no session"));
         };
+        let bearer = (AUTHORIZATION.to_owned(), format!("Bearer {session}"));
         let made = self
             .endpoint
             .send(&Self::asked(
@@ -251,7 +277,7 @@ impl DroppedNeedle {
                 Method::Post,
                 API_KEYS,
                 Some(&json!({ "name": ACTING_AS, "scope": FULL_ACCESS, "expiry": NEVER })),
-                vec![(AUTHORIZATION.to_owned(), format!("Bearer {session}"))],
+                vec![bearer.clone()],
             ))
             .await?;
         let made: Session = self
@@ -260,6 +286,24 @@ impl DroppedNeedle {
         let Some(key) = made.token.filter(|token| !token.is_empty()) else {
             return Err(self.endpoint.refused("DroppedNeedle made no key"));
         };
+        if let Some(mirror) = &self.mirror {
+            let pointed = self
+                .endpoint
+                .send(&Self::asked(
+                    &self.endpoint,
+                    Method::Put,
+                    MUSICBRAINZ,
+                    Some(&json!({
+                        "source_mode": MIRROR,
+                        "api_url": format!("{}{MIRROR_API}", mirror.trim_end_matches('/')),
+                        "rate_limit": UNLIMITED,
+                        "community_acknowledged": false,
+                    })),
+                    vec![bearer],
+                ))
+                .await?;
+            self.endpoint.expect_success(&pointed)?;
+        }
         self.keep(&key).await?;
         Ok(key)
     }

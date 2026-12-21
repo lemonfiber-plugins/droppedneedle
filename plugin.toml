@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/5fe4e9dbf526c8ece3f93d7b055d2ce222a1f946/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/e674d95f9df0fbc2e3198f6e011362c8940ab9eb/contract/plugin-manifest.schema.json
 # DroppedNeedle, which the bundle neither ships nor offers, standing in for Lidarr as the
 # music curator. The adapter this repository builds speaks lemonfiber's indexer.pull,
 # library.curate and music.curate contracts in front of it, through the API key it makes for itself on
@@ -30,6 +30,8 @@ listens     = 8688
 health      = { kind = "http", path = "/health", timeout_s = 120 }
 criticality = "core"
 memory_mib  = 300
+stand_ins   = { "api.pwnedpasswords.com" = "stand-ins/api.pwnedpasswords.com.json", "musicbrainz.org" = "stand-ins/musicbrainz.org.json", "api.listenbrainz.org" = "stand-ins/api.listenbrainz.org.json" }
+trusts      = "/etc/ssl/certs/ca-certificates.crt"
 reaches     = "BrainzMash, a public pool of MusicBrainz copies, unless you choose another MusicBrainz source; Cover Art Archive, TheAudioDB, Wikidata, Wikimedia Commons, LRCLIB, Deezer, iTunes and ListenBrainz for covers, pictures, lyrics, previews and listening data; Have I Been Pwned's range check for passwords; GitHub for its update check; and the services and download sources you set in it"
 asks_for    = "Reads artist, album and cover information for the music it is asked for and the artists it follows."
 config_path = "/app/config"
@@ -52,8 +54,8 @@ listens     = 8080
 speaks      = ["indexer.pull@1", "library.curate@1.10", "music.curate@1.1"]
 fronts      = "droppedneedle"
 provides    = ["library.curate", "music.curate"]
-outside     = { "music.curate@1/lookup-answers" = "api.brainzmash.cc" }
 upstream    = { admin_password = { secret = "admin-password" } }
+stand_in_env = { MUSICBRAINZ_MIRROR = "musicbrainz.org" }
 
 [[secret]]
 id     = "admin-password"
