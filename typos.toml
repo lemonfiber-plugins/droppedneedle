@@ -10,5 +10,6 @@ lemonfiber = "lemonfiber"
 Servarr = "Servarr"
 
 [files]
-# What an upstream answered, recorded as it served it.
-extend-exclude = ["recordings/"]
+# What an upstream answered, recorded as it served it, and what a stand-in answers
+# in its place, copied from what the host it stands in for served.
+extend-exclude = ["recordings/", "stand-ins/"]
