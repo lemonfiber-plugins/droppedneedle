@@ -1,6 +1,6 @@
 {
   "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9",
-  "note": "The albums DroppedNeedle's search finds in MusicBrainz, read from BrainzMash, each named by its MusicBrainz id and said to be askable.",
+  "note": "The albums DroppedNeedle's search finds in MusicBrainz, each named by its MusicBrainz id and said to be askable.",
   "request": {"method": "POST", "path": "/lemonfiber/music.curate/v1/lookup", "accept": "application/json"},
   "response": {
     "status": 200,
