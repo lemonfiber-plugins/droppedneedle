@@ -5,6 +5,6 @@
   "response": {
     "status": 500,
     "headers": {"content-type": "application/problem+json"},
-    "json": {"detail": "DroppedNeedle names each album by an id of its own, which is no number this asks by", "type": "unsupported"}
+    "json": {"detail": "DroppedNeedle's API names no release a dropped download could be grabbed again by", "type": "unsupported"}
   }
 }

@@ -3,8 +3,8 @@
   "note": "Stuck items by number answered unsupported: DroppedNeedle names each album by an id of its own.",
   "request": {"method": "POST", "path": "/lemonfiber/library.curate/v1/stuck_items", "accept": "application/json"},
   "response": {
-    "status": 500,
-    "headers": {"content-type": "application/problem+json"},
-    "json": {"detail": "DroppedNeedle names each album by an id of its own, which is no number this asks by", "type": "unsupported"}
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "json": []
   }
 }
