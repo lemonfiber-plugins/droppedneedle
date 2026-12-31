@@ -1,0 +1,30 @@
+name: probe
+on:
+  push:
+    branches: ["probe/**"]
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  removal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -q -t droppedneedle-adapter:check .
+      - name: As it is
+        run: tests/removal.sh droppedneedle-adapter:check
+      - name: Red with an adapter that says nothing goes along
+        if: "!cancelled()"
+        run: |
+          set -uo pipefail
+          sed -i 's/Err(self.taken_with_others().await)/{ let _ = self.taken_with_others().await; Ok(Vec::new()) }/' src/droppedneedle/collecting.rs
+          git diff --stat; git diff --quiet && exit 1
+          docker build -q -t droppedneedle-adapter:wrong . || exit 1
+          status=0; tests/removal.sh droppedneedle-adapter:wrong > "$RUNNER_TEMP/said" 2>&1 || status=$?
+          head -3 "$RUNNER_TEMP/said"; echo "exit $status"
+          test "$status" -ne 0 && grep -q "were said to be known: 200 \[\]" "$RUNNER_TEMP/said"
