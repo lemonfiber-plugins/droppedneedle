@@ -1,0 +1,279 @@
+{
+  "method": "GET",
+  "path": "/ws/2/release/bfd6dcdd-c7b7-4f71-8253-34f01a9576e0",
+  "status": 200,
+  "body": {
+    "barcode": "0024606466442",
+    "cover-art-archive": {
+      "artwork": true,
+      "count": 1,
+      "back": false,
+      "front": true,
+      "darkened": false
+    },
+    "text-representation": {
+      "language": "hun",
+      "script": "Latn"
+    },
+    "genres": [],
+    "label-info": [
+      {
+        "catalog-number": null,
+        "label": {
+          "genres": [],
+          "type": null,
+          "label-code": null,
+          "sort-name": "Savannah Lions Music",
+          "name": "Savannah Lions Music",
+          "disambiguation": "",
+          "type-id": null,
+          "id": "0de63a6c-b59b-4d28-9626-40e4f1e5c9fc"
+        }
+      }
+    ],
+    "country": "XW",
+    "release-events": [
+      {
+        "area": {
+          "sort-name": "[Worldwide]",
+          "type": null,
+          "disambiguation": "",
+          "name": "[Worldwide]",
+          "type-id": null,
+          "iso-3166-1-codes": [
+            "XW"
+          ],
+          "id": "525d4e18-3d00-31b9-a58b-a146a916de8f"
+        },
+        "date": "2021-09-29"
+      }
+    ],
+    "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+    "packaging": "None",
+    "release-group": {
+      "title": "Carformance",
+      "genres": [],
+      "primary-type": "Single",
+      "secondary-types": [],
+      "disambiguation": "",
+      "first-release-date": "2021-09-29",
+      "artist-credit": [
+        {
+          "joinphrase": " feat. ",
+          "artist": {
+            "disambiguation": "",
+            "name": "Weyron",
+            "sort-name": "Weyron",
+            "type": "Person",
+            "country": "HU",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "id": "d58cc65a-ffeb-4197-a93a-f75524983d06"
+          },
+          "name": "Weyron"
+        },
+        {
+          "joinphrase": " & ",
+          "artist": {
+            "sort-name": "T. Danny",
+            "type": "Person",
+            "disambiguation": "Hungarian rapper",
+            "name": "T. Danny",
+            "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "country": "HU"
+          },
+          "name": "T. Danny"
+        },
+        {
+          "name": "KKevin",
+          "artist": {
+            "disambiguation": "Hungarian new school hip-hop rapper",
+            "name": "KKevin",
+            "sort-name": "KKevin",
+            "type": "Person",
+            "country": "HU",
+            "id": "36eb3876-16be-4814-b923-9dc11e555c81",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "id": "9c6480df-1515-45fd-a3f3-a140ba2485c3",
+      "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+      "secondary-type-ids": []
+    },
+    "disambiguation": "",
+    "media": [
+      {
+        "track-offset": 0,
+        "id": "e9602283-5b66-3ed7-9013-79777ef2039e",
+        "track-count": 1,
+        "position": 1,
+        "title": "",
+        "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+        "tracks": [
+          {
+            "title": "Carformance",
+            "recording": {
+              "length": 199000,
+              "video": false,
+              "artist-credit": [
+                {
+                  "artist": {
+                    "type": "Person",
+                    "sort-name": "Weyron",
+                    "name": "Weyron",
+                    "disambiguation": "",
+                    "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "country": "HU"
+                  },
+                  "joinphrase": " feat. ",
+                  "name": "Weyron"
+                },
+                {
+                  "name": "T. Danny",
+                  "joinphrase": " & ",
+                  "artist": {
+                    "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "country": "HU",
+                    "sort-name": "T. Danny",
+                    "type": "Person",
+                    "disambiguation": "Hungarian rapper",
+                    "name": "T. Danny"
+                  }
+                },
+                {
+                  "artist": {
+                    "country": "HU",
+                    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                    "id": "36eb3876-16be-4814-b923-9dc11e555c81",
+                    "name": "KKevin",
+                    "disambiguation": "Hungarian new school hip-hop rapper",
+                    "type": "Person",
+                    "sort-name": "KKevin"
+                  },
+                  "joinphrase": "",
+                  "name": "KKevin"
+                }
+              ],
+              "id": "509096df-b2a3-4709-9bc4-51c39b818b11",
+              "first-release-date": "2021-09-29",
+              "disambiguation": "",
+              "genres": [],
+              "isrcs": [
+                "HUA612102825"
+              ],
+              "title": "Carformance"
+            },
+            "number": "1",
+            "id": "145fff9a-cb91-4191-9cac-ff35013af202",
+            "artist-credit": [
+              {
+                "name": "Weyron",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+                  "country": "HU",
+                  "type": "Person",
+                  "sort-name": "Weyron",
+                  "name": "Weyron",
+                  "disambiguation": ""
+                },
+                "joinphrase": " feat. "
+              },
+              {
+                "name": "T. Danny",
+                "artist": {
+                  "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "HU",
+                  "type": "Person",
+                  "sort-name": "T. Danny",
+                  "name": "T. Danny",
+                  "disambiguation": "Hungarian rapper"
+                },
+                "joinphrase": " & "
+              },
+              {
+                "name": "KKevin",
+                "artist": {
+                  "country": "HU",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "36eb3876-16be-4814-b923-9dc11e555c81",
+                  "name": "KKevin",
+                  "disambiguation": "Hungarian new school hip-hop rapper",
+                  "type": "Person",
+                  "sort-name": "KKevin"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "length": 199000,
+            "position": 1
+          }
+        ],
+        "format": "Digital Media"
+      }
+    ],
+    "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+    "title": "Carformance",
+    "status": "Official",
+    "date": "2021-09-29",
+    "quality": "normal",
+    "asin": null,
+    "artist-credit": [
+      {
+        "joinphrase": " feat. ",
+        "artist": {
+          "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "country": "HU",
+          "sort-name": "Weyron",
+          "type": "Person",
+          "genres": [],
+          "disambiguation": "",
+          "name": "Weyron"
+        },
+        "name": "Weyron"
+      },
+      {
+        "artist": {
+          "name": "T. Danny",
+          "disambiguation": "Hungarian rapper",
+          "genres": [],
+          "type": "Person",
+          "sort-name": "T. Danny",
+          "country": "HU",
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3"
+        },
+        "joinphrase": " & ",
+        "name": "T. Danny"
+      },
+      {
+        "name": "KKevin",
+        "artist": {
+          "country": "HU",
+          "id": "36eb3876-16be-4814-b923-9dc11e555c81",
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "name": "KKevin",
+          "disambiguation": "Hungarian new school hip-hop rapper",
+          "genres": [
+            {
+              "name": "hip hop",
+              "disambiguation": "",
+              "id": "52faa157-6bad-4d86-a0ab-d4dec7d2513c",
+              "count": 1
+            }
+          ],
+          "type": "Person",
+          "sort-name": "KKevin"
+        },
+        "joinphrase": ""
+      }
+    ],
+    "id": "bfd6dcdd-c7b7-4f71-8253-34f01a9576e0"
+  }
+}
