@@ -3,6 +3,7 @@
 
 use async_trait::async_trait;
 use lemonfiber_adapter_kit::endpoint::form_encoded;
+use lemonfiber_adapter_kit::guarding::Part;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::service::{
     AskedWith, Candidate, Candidates, CuratedUnit, Failure, MusicAsk, MusicCurating, MusicUnit,
@@ -12,11 +13,9 @@ use serde_json::json;
 
 use super::wire::{
     album_state, an_mbid, artist_state, year, Album, Artist, Following, Hit, Intake, Owned, Policy,
-    Releases, Roots, Searched, Shelved, Status,
+    RecycleBin, Releases, Roots, Searched, Shelved, Status,
 };
 use super::{unsupported, DroppedNeedle};
-
-mod filing;
 
 const SEARCH: &str = "/api/v3/search";
 
@@ -75,7 +74,16 @@ const SEARCHES_ALL: &str = "DroppedNeedle searches for everything it is asked fo
 
 const NOT_HELD: &str = "it holds no such album or artist";
 
-const NOT_SAID: &str = "it does not say where the files of what it holds are";
+const NOT_SAID: &str =
+    "it does not say which albums of this artist it holds, so where their files \
+     are is not known";
+
+const RECYCLE_BIN: &str = "/api/v3/library/recycle-bin?limit=1";
+
+const TAKES: &str = "removing this takes the music and any covers, lyrics, playlists and logs beside \
+     it, and it does not say beforehand which files those are. It moves them to its own recycle bin";
+
+const KEPT_UNKNOWN: &str = ", and how long it keeps them there is not known";
 
 impl DroppedNeedle {
     /// The first library folder DroppedNeedle manages by itself, where a download is filed.
@@ -249,31 +257,42 @@ impl DroppedNeedle {
         .await
     }
 
-    /// DroppedNeedle's own id for the album `reference` names, where the library holds a file
-    /// of it.
-    async fn holding_files(&self, reference: &str) -> Result<Option<String>, Failure> {
-        let status = self.standing(reference).await?;
-        Ok(status.album_id.filter(|_| status.track_count != Some(0)))
-    }
-
-    /// DroppedNeedle's own id for each album removing the artist `reference` names removes a
-    /// file of.
-    async fn holding_files_of(&self, reference: &str) -> Result<Vec<String>, Failure> {
+    /// Whether the library holds an album of the artist `reference` names that a removal takes.
+    async fn holds_an_album_of(&self, reference: &str) -> Result<bool, Failure> {
         let Some(artist) = self.artist(reference).await? else {
-            return Ok(Vec::new());
+            return Ok(false);
         };
         if !artist.followed && !artist.in_library {
-            return Ok(Vec::new());
+            return Ok(false);
         }
         let owned = self.owned(reference).await?;
         if !owned.complete {
             return Err(self.endpoint.refused_itself(NOT_SAID));
         }
-        let mut held = Vec::new();
         for album in owned.items.iter().filter(|album| an_mbid(&album.id)) {
-            held.extend(self.holding_files(&album.id).await?);
+            if self.standing(&album.id).await?.album_id.is_some() {
+                return Ok(true);
+            }
         }
-        Ok(held)
+        Ok(false)
+    }
+
+    /// Why it is not known which files a removal takes, with what becomes of them: DroppedNeedle
+    /// removes nothing without a recycle bin, and empties it after the days its settings say.
+    async fn taken_with_others(&self) -> Failure {
+        let bin: Result<RecycleBin, Failure> = self
+            .read(RECYCLE_BIN, "DroppedNeedle's recycle bin could not be read")
+            .await;
+        match bin.ok().and_then(|bin| bin.retention_days) {
+            Some(days) => self.endpoint.refused_saying(&[
+                Part::Own(TAKES),
+                Part::Own(" and deletes them for good after "),
+                Part::Number(days),
+                Part::Own(if days == 1 { " day" } else { " days" }),
+                Part::Own(", or sooner where somebody empties it"),
+            ]),
+            None => self.endpoint.refused_in_parts(&[TAKES, KEPT_UNKNOWN]),
+        }
     }
 
     /// Remove the album `reference` names with its files, or take back the ask for it where
@@ -496,17 +515,15 @@ impl MusicCurating for DroppedNeedle {
     }
 
     async fn files(&self, unit: MusicUnit, reference: &str) -> Result<Vec<String>, Failure> {
-        if !an_mbid(reference) {
-            return Ok(Vec::new());
-        }
-        let held: Vec<String> = match unit {
-            MusicUnit::Album => self.holding_files(reference).await?.into_iter().collect(),
-            MusicUnit::Artist => self.holding_files_of(reference).await?,
-        };
-        if held.is_empty() {
-            Ok(held)
+        let holds = an_mbid(reference)
+            && match unit {
+                MusicUnit::Album => self.standing(reference).await?.album_id.is_some(),
+                MusicUnit::Artist => self.holds_an_album_of(reference).await?,
+            };
+        if holds {
+            Err(self.taken_with_others().await)
         } else {
-            self.filed(&held).await
+            Ok(Vec::new())
         }
     }
 }

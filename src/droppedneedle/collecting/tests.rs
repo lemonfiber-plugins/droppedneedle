@@ -7,8 +7,8 @@ use lemonfiber_ports::service::{
 use serde_json::json;
 
 use super::{
-    NOT_ASKED, NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NOT_SAID, NO_ROOT, NO_SUCH_METADATA,
-    NO_SUCH_PAGE, NO_SUCH_QUALITY, SEARCHES_ALL,
+    KEPT_UNKNOWN, NOT_ASKED, NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NOT_SAID, NO_ROOT,
+    NO_SUCH_METADATA, NO_SUCH_PAGE, NO_SUCH_QUALITY, SEARCHES_ALL, TAKES,
 };
 use crate::droppedneedle::testing::{
     answering, json, posted, refusal, sent, status, unsupported_for, OK_COMPUTER, RADIOHEAD,
@@ -744,21 +744,19 @@ async fn an_artist_held_but_not_followed_is_not_unfollowed_and_one_neither_is_re
 }
 
 #[tokio::test]
-async fn an_album_it_holds_no_track_of_has_no_file() {
-    for held in [
-        r#"{"album_id":null,"in_library":false,"track_count":0}"#,
-        r#"{"album_id":"local-1","in_library":false,"track_count":0}"#,
-    ] {
-        let (droppedneedle, _http, _kept) = answering(vec![(Method::Get, "/status", json(held))]);
-        assert_eq!(
-            droppedneedle
-                .files(MusicUnit::Album, OK_COMPUTER)
-                .await
-                .ok(),
-            Some(Vec::new()),
-            "{held}"
-        );
-    }
+async fn an_album_it_does_not_hold_has_no_file() {
+    let (droppedneedle, _http, _kept) = answering(vec![(
+        Method::Get,
+        "/status",
+        json(r#"{"album_id":null,"in_library":false,"track_count":0}"#),
+    )]);
+    assert_eq!(
+        droppedneedle
+            .files(MusicUnit::Album, OK_COMPUTER)
+            .await
+            .ok(),
+        Some(Vec::new())
+    );
 }
 
 #[tokio::test]
@@ -781,6 +779,60 @@ async fn an_artist_with_no_album_a_removal_names_has_no_file_and_one_listed_in_p
             "{owned}"
         );
         assert!(sent(&http).iter().all(|one| one.starts_with("Get ")));
+    }
+}
+
+fn holding(bin: Vec<Answer>) -> Vec<(Method, &'static str, Vec<Answer>)> {
+    let followed = RADIOHEAD_HEADER.replace(r#""followed":false"#, r#""followed":true"#);
+    let owned = format!(r#"{{"items":[{{"id":"{OK_COMPUTER}"}}],"complete":true}}"#);
+    vec![
+        (
+            Method::Get,
+            "/status",
+            json(r#"{"album_id":"local-1","in_library":true,"track_count":2}"#),
+        ),
+        (Method::Get, "/owned-releases", json(&owned)),
+        (Method::Get, "/api/v3/artists/a74b1b7f", json(&followed)),
+        (Method::Get, "/api/v3/library/recycle-bin", bin),
+    ]
+}
+
+#[tokio::test]
+async fn which_files_a_removal_takes_is_not_known_and_what_becomes_of_them_is_said() {
+    for (unit, reference) in [
+        (MusicUnit::Album, OK_COMPUTER),
+        (MusicUnit::Artist, RADIOHEAD),
+    ] {
+        for (days, kept) in [(1, "1 day"), (30, "30 days")] {
+            let bin = json(&format!(
+                r#"{{"items":[],"retention_days":{days},"bins_known":true}}"#
+            ));
+            let (droppedneedle, http, _kept) = answering(holding(bin));
+            assert_eq!(
+                refusal(droppedneedle.files(unit, reference).await),
+                Some(format!(
+                    "{TAKES} and deletes them for good after {kept}, or sooner where somebody \
+                     empties it"
+                )),
+                "{unit:?}"
+            );
+            assert!(sent(&http).iter().all(|one| one.starts_with("Get ")));
+        }
+    }
+}
+
+#[tokio::test]
+async fn how_long_the_bin_keeps_what_a_removal_takes_is_said_to_be_unknown_where_it_is() {
+    for bin in [
+        json(r#"{"items":[],"bins_known":false}"#),
+        json(r#"{"items":[],"retention_days":null,"bins_known":true}"#),
+        status(503, ""),
+    ] {
+        let (droppedneedle, _http, _kept) = answering(holding(bin));
+        assert_eq!(
+            refusal(droppedneedle.files(MusicUnit::Album, OK_COMPUTER).await),
+            Some(format!("{TAKES}{KEPT_UNKNOWN}"))
+        );
     }
 }
 

@@ -28,14 +28,14 @@ neither holds nor has asked for. Removing an album deletes it and its files, or 
 back the ask where the library does not hold it yet; removing an artist unfollows it
 and removes every album of it the library holds. Its files move to DroppedNeedle's recycle
 bin, a `.recycle` folder in the library folder unless another is set, and take up the same
-space there until DroppedNeedle empties it.
+space there until DroppedNeedle deletes them, after 30 days unless its settings say
+otherwise.
 
-Asked where the files are that removing an album or an artist deletes, the adapter names
-each one. DroppedNeedle says where a file is only in the preview of what organizing an
-album would change, so the adapter has it make that preview, reads the files from it and
-discards it. The preview changes no file, and stays listed as cancelled in DroppedNeedle's
-history of its library management. Where DroppedNeedle makes none in eight seconds, or
-leaves a file out, the adapter answers that it is not known where they are.
+Asked where the files are that removing an album or an artist deletes, the adapter
+answers that this is not known where the library holds any. With the music DroppedNeedle
+also moves covers, lyrics, playlists and logs standing beside it to its recycle bin, by
+a list of names in its settings, and its API does not say which. The answer names those
+kinds, and after how many days DroppedNeedle deletes them from the bin for good.
 
 DroppedNeedle files every download into the first of its library folders it manages by
 itself, so that folder is the one root folder a request may name. Registering a music

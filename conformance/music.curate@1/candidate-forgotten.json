@@ -5,6 +5,6 @@
   "response": {
     "status": 200,
     "headers": {"content-type": "application/json"},
-    "body_starts_with": "null"
+    "json": {"by": "Weyron", "cover": null, "format": null, "name": "Carformance", "reference": "<redacted>", "state": "may-ask", "year": 2021}
   }
 }

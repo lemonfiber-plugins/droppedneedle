@@ -139,9 +139,13 @@ pub(super) struct OwnedRelease {
 pub(super) struct Status {
     #[serde(default)]
     pub album_id: Option<String>,
-    /// How many tracks of it the library holds, where DroppedNeedle says.
+}
+
+/// The bin DroppedNeedle moves removed files to: how many days it keeps them, where it says.
+#[derive(Deserialize)]
+pub(super) struct RecycleBin {
     #[serde(default)]
-    pub track_count: Option<u64>,
+    pub retention_days: Option<u64>,
 }
 
 /// One album the library holds, with the revisions a removal names.
@@ -200,50 +204,6 @@ pub(super) struct Root {
 pub(super) struct Roots {
     #[serde(default)]
     pub library_roots: Vec<Root>,
-    /// Which save of them this is.
-    #[serde(default)]
-    pub policy_revision: String,
-}
-
-/// How DroppedNeedle organizes its library, as far as which save of it this is.
-#[derive(Deserialize)]
-pub(super) struct Managed {
-    pub settings_revision: String,
-}
-
-/// The phase of a plan that can be read whole.
-pub(super) const READY: &str = "ready";
-
-/// Each state of a plan that is still being made.
-pub(super) const UNFINISHED: [&str; 2] = ["queued", "running"];
-
-/// A plan of what organizing albums would change, and how far it is.
-#[derive(Deserialize)]
-pub(super) struct Planning {
-    pub job_id: String,
-    #[serde(default)]
-    pub phase: String,
-    #[serde(default)]
-    pub state: String,
-    #[serde(default)]
-    pub operation_row_revision: i64,
-}
-
-/// A page of the files a plan is about.
-#[derive(Deserialize)]
-pub(super) struct Plan {
-    pub items: Vec<Planned>,
-    #[serde(default)]
-    pub next_cursor: Option<String>,
-}
-
-/// One file a plan is about: the library folder it is in, and its path in that folder.
-#[derive(Deserialize)]
-pub(super) struct Planned {
-    #[serde(default)]
-    pub source_root_id: Option<String>,
-    #[serde(default)]
-    pub source_relative_path: Option<String>,
 }
 
 /// The download policy's quality bounds.
