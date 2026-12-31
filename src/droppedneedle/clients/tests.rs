@@ -123,9 +123,7 @@ async fn a_torrent_client_and_a_credential_its_client_does_not_take_are_refused_
     };
     assert_eq!(
         unsupported_for(droppedneedle.register_download_client(&torrent).await).as_deref(),
-        Some(
-            "DroppedNeedle downloads from Usenet alone, through SABnzbd or NZBGet, so not through qbittorrent"
-        )
+        Some("DroppedNeedle downloads from Usenet alone, through SABnzbd or NZBGet")
     );
     let keyed_nzbget = DownloadClient {
         credential: Credential::ApiKey("key".to_owned()),
@@ -164,7 +162,7 @@ async fn a_client_handed_no_completed_folder_is_refused_naming_the_lemonfiber_th
         assert_eq!(
             unsupported_for(droppedneedle.register_download_client(&client).await).as_deref(),
             Some(
-                "DroppedNeedle imports what SABnzbd finished from the folder its downloads complete into, which a newer lemonfiber hands it"
+                "DroppedNeedle imports what a download client finished from the folder its downloads complete into, which a newer lemonfiber hands it"
             )
         );
         assert!(unsupported_for(
@@ -292,7 +290,7 @@ async fn a_client_is_updated_in_the_slot_its_id_names_and_no_other() {
     );
     assert_eq!(
         refusal(droppedneedle.update_download_client("1", &sabnzbd()).await).as_deref(),
-        Some("DroppedNeedle holds no download client called 1")
+        Some("DroppedNeedle holds no such download client")
     );
     assert_eq!(sent(&http).len(), 2);
 }
@@ -354,11 +352,11 @@ async fn no_other_field_and_no_client_it_does_not_hold_is_set() {
                 .await
         )
         .as_deref(),
-        Some("DroppedNeedle sets only the category of a download client, not its host")
+        Some("DroppedNeedle sets only the category of a download client")
     );
     assert_eq!(
         refusal(droppedneedle.set_client_field("0", "category", None).await).as_deref(),
-        Some("DroppedNeedle holds no download client called 0")
+        Some("DroppedNeedle holds no such download client")
     );
     assert!(http.requests().is_empty());
     assert_eq!(

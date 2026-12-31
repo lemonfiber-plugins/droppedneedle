@@ -97,7 +97,7 @@ impl DroppedNeedle {
     fn release_group<'a>(&self, id: &'a CuratorId) -> Result<&'a str, Failure> {
         Some(id.as_str())
             .filter(|id| an_mbid(id))
-            .ok_or_else(|| self.endpoint.refused(NOT_AN_ALBUM))
+            .ok_or_else(|| self.endpoint.refused_itself(NOT_AN_ALBUM))
     }
 
     /// The download tasks DroppedNeedle holds in each of `statuses`.

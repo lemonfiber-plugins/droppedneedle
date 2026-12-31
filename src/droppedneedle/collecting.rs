@@ -20,6 +20,14 @@ mod filing;
 
 const SEARCH: &str = "/api/v3/search";
 
+const NOT_ASKED: &str = "DroppedNeedle did not take what was asked for";
+
+/// Each reason DroppedNeedle gives for it.
+const NOT_RECORDED: [&str; 2] = [
+    "Request could not be recorded",
+    "Batch request could not be recorded",
+];
+
 const FOLLOWING: &str = "/api/v3/following/artists";
 
 const ASK_ALBUM: &str = "/api/v3/requests/albums";
@@ -142,7 +150,9 @@ impl DroppedNeedle {
         if intake.success {
             Ok(())
         } else {
-            Err(self.endpoint.refused(&intake.message))
+            Err(self
+                .endpoint
+                .refused_for(NOT_ASKED, &intake.message, &NOT_RECORDED))
         }
     }
 
@@ -257,7 +267,7 @@ impl DroppedNeedle {
         }
         let owned = self.owned(reference).await?;
         if !owned.complete {
-            return Err(self.endpoint.refused(NOT_SAID));
+            return Err(self.endpoint.refused_itself(NOT_SAID));
         }
         let mut held = Vec::new();
         for album in owned.items.iter().filter(|album| an_mbid(&album.id)) {
@@ -367,7 +377,7 @@ impl MusicCurating for DroppedNeedle {
             None => 0,
             Some(after) => after
                 .parse::<usize>()
-                .map_err(|_| self.endpoint.refused(NO_SUCH_PAGE))?,
+                .map_err(|_| self.endpoint.refused_itself(NO_SUCH_PAGE))?,
         };
         if term.trim().is_empty() {
             return Ok(Candidates::default());
@@ -420,19 +430,19 @@ impl MusicCurating for DroppedNeedle {
             return Err(unsupported(SEARCHES_ALL));
         }
         if ask.quality_profile != i64::from(PROFILE) {
-            return Err(self.endpoint.refused(NO_SUCH_QUALITY));
+            return Err(self.endpoint.refused_itself(NO_SUCH_QUALITY));
         }
         if ask.metadata_profile != i64::from(PROFILE) {
-            return Err(self.endpoint.refused(NO_SUCH_METADATA));
+            return Err(self.endpoint.refused_itself(NO_SUCH_METADATA));
         }
         match self.filing_root().await? {
-            None => return Err(self.endpoint.refused(NO_ROOT)),
+            None => return Err(self.endpoint.refused_itself(NO_ROOT)),
             Some(root) if root != ask.root_folder => {
-                return Err(self.endpoint.refused(NOT_ITS_ROOT))
+                return Err(self.endpoint.refused_itself(NOT_ITS_ROOT))
             }
             Some(_) => {}
         }
-        let not_in_the_catalogue = || self.endpoint.refused(NOT_IN_THE_CATALOGUE);
+        let not_in_the_catalogue = || self.endpoint.refused_itself(NOT_IN_THE_CATALOGUE);
         match ask.unit {
             MusicUnit::Album => {
                 let album = self
@@ -481,7 +491,7 @@ impl MusicCurating for DroppedNeedle {
         if removed {
             Ok(())
         } else {
-            Err(self.endpoint.refused(NOT_HELD))
+            Err(self.endpoint.refused_itself(NOT_HELD))
         }
     }
 

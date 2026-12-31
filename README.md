@@ -13,8 +13,12 @@ published from every commit on `main` and from each tag the release train cuts.
 
 On its first call the adapter makes DroppedNeedle's first run as the administrator
 `lemonfiber`, with the password lemonfiber minted for it, has DroppedNeedle make an API
-key with full access, and keeps that key in its own configuration directory. Where a
-first run was made by somebody else, the adapter refuses rather than take it over.
+key with full access, and keeps that key in its own configuration directory. The key
+answers for that password alone: with another one the adapter signs in again, makes a
+new key and has DroppedNeedle revoke each earlier key made for the adapter. A password
+DroppedNeedle refused is presented again only for an act of the operator, once
+DroppedNeedle did not answer in between, or ten minutes later. Where a first run was
+made by somebody else, the adapter refuses rather than take it over.
 
 A member finds albums and artists in MusicBrainz through DroppedNeedle's search, each
 named by its MusicBrainz id. Asking for an album makes one request, which DroppedNeedle

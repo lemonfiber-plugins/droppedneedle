@@ -3,10 +3,14 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::Duration;
 
 use lemonfiber_adapter_kit::credential::Holding;
 use lemonfiber_adapter_kit::endpoint::Endpoint;
+use lemonfiber_adapter_kit::guarding::{own, Part};
 use lemonfiber_adapter_kit::shared::{Shared, SharedName, Unshared};
+use lemonfiber_adapter_kit::signing::{CountedBy, Judged, Limits, Rate, Session, Signing};
+use lemonfiber_ports::digest::sha256;
 use lemonfiber_ports::http::{Http, Method, Request, Response};
 use lemonfiber_ports::service::Failure;
 use lemonfiber_ports::time::Clock;
@@ -76,11 +80,43 @@ const UNLIMITED: u32 = 0;
 /// What DroppedNeedle answers a sign-in whose name or password it does not hold.
 const REFUSED_SIGN_IN: u16 = 401;
 
+/// What DroppedNeedle answers a sign-in beyond as many as it lets through.
+const TOO_MANY: u16 = 429;
+
+/// What DroppedNeedle answers a revocation of a key it does not hold.
+const GONE: u16 = 404;
+
+/// How often DroppedNeedle is signed in to. It counts no wrong password and shuts nobody out for
+/// one: it lets five sign-ins through at once and two a second from then on, good ones counted
+/// too.
+const LIMITS: Limits = Limits {
+    shuts_out_at: u32::MAX,
+    counted_by: CountedBy::Account,
+    counts_for: Some(Duration::from_secs(600)),
+    forgets_once_taken: true,
+    at_once: 1,
+    shut_for: Duration::from_secs(3),
+    rates: &[Rate {
+        sign_ins: 5,
+        within: Duration::from_secs(3),
+    }],
+};
+
 const ASKS_FOR_A_CODE: &str = "DroppedNeedle asks for the setup code its log holds, as it does \
      where it keeps a backup from before version 3, so the adapter cannot make its first run";
 
+const NO_PASSWORD: &str = "this adapter could not read the password of DroppedNeedle's \
+     administrator in upstream.json";
+
+const UNREAD: &str = "the key DroppedNeedle made for this adapter could not be read";
+
+const MISWRITTEN: &str =
+    "the key DroppedNeedle made for this adapter could not be read as the adapter wrote it";
+
+const UNKEPT: &str = "the key DroppedNeedle made for this adapter could not be kept";
+
 const SIGNED_IN_ELSEWHERE: &str = "somebody else made DroppedNeedle's first run, and its \
-     administrator is not the one lemonfiber minted";
+     administrator is not the one lemonfiber minted, or takes another password";
 
 #[derive(Deserialize)]
 struct SetupStatus {
@@ -91,15 +127,64 @@ struct SetupStatus {
 }
 
 #[derive(Deserialize)]
-struct Session {
+struct SignedIn {
     #[serde(default)]
     token: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Made {
+    #[serde(default)]
+    token: String,
+    key: Listed,
+}
+
+#[derive(Deserialize)]
+struct Keys {
+    keys: Vec<Listed>,
+}
+
+/// A key as DroppedNeedle lists it.
+#[derive(Deserialize)]
+struct Listed {
+    id: String,
+    #[serde(default)]
+    name: String,
+    /// The name of the administrator it was made by.
+    #[serde(default)]
+    created_by: String,
+}
+
+impl Listed {
+    /// Whether it was made for this adapter, by its administrator.
+    fn is_ours(&self) -> bool {
+        self.name == ACTING_AS && self.created_by == ACTING_AS
+    }
 }
 
 #[derive(Deserialize)]
 struct Kept {
     #[serde(default)]
     key: String,
+    /// What stands for the password it was made with.
+    #[serde(default)]
+    made_with: String,
+}
+
+/// What DroppedNeedle's answer to a sign-in says of the password.
+fn judged(answered: &Result<Response, Failure>) -> Judged {
+    match answered {
+        Ok(response) if response.is_success() => Judged::Taken,
+        Ok(response) if response.status == REFUSED_SIGN_IN => Judged::Refused,
+        Ok(response) if response.status == TOO_MANY => Judged::Shut,
+        Ok(_) => Judged::Nothing,
+        Err(_) => Judged::Away,
+    }
+}
+
+/// What stands for `password` beside `key`, the key made with it, and tells neither.
+fn made_with(key: &str, password: &str) -> String {
+    sha256(&format!("{key}:{password}"))
 }
 
 /// A client for one DroppedNeedle, presenting the key it made for the adapter's
@@ -110,6 +195,8 @@ pub struct DroppedNeedle {
     kept: PathBuf,
     clock: Arc<dyn Clock>,
     mirror: Option<String>,
+    signed: Session<String>,
+    signing: Signing,
 }
 
 impl DroppedNeedle {
@@ -129,6 +216,8 @@ impl DroppedNeedle {
             kept: kept.to_path_buf(),
             clock,
             mirror: None,
+            signed: Session::default(),
+            signing: Signing::new(LIMITS),
         }
     }
 
@@ -159,6 +248,7 @@ impl DroppedNeedle {
             .await
             .is_ok_and(|response| response.is_success())
         {
+            self.signing.away();
             return false;
         }
         match self.call(Method::Get, ME, None).await {
@@ -167,50 +257,64 @@ impl DroppedNeedle {
         }
     }
 
-    fn unkept(&self, step: &str, why: impl std::fmt::Display) -> Failure {
-        self.endpoint.refused(&format!(
-            "the key DroppedNeedle made for this adapter could not be {step}: {why}"
-        ))
+    fn unkept(&self, what: &'static str, why: &Unshared) -> Failure {
+        self.endpoint.refused_saying(&[
+            Part::Own(what),
+            Part::Own(": "),
+            Part::Unshared(KEPT_KEY, why),
+        ])
     }
 
-    async fn kept_key(&self) -> Result<Option<String>, Failure> {
+    async fn kept(&self) -> Result<Option<Kept>, Failure> {
         let read = async {
             let name = SharedName::new(KEPT_KEY)?;
             Shared::at(&self.kept).read(&name).await
         }
         .await
-        .map_err(|why: Unshared| self.unkept("read", why))?;
+        .map_err(|why: Unshared| self.unkept(UNREAD, &why))?;
         let Some(read) = read else {
             return Ok(None);
         };
-        let kept: Kept = serde_json::from_slice(&read)
-            .map_err(|why| self.unkept("read as the adapter wrote it", why))?;
-        if kept.key.is_empty() {
-            return Err(self.unkept("read as the adapter wrote it", "it holds no key"));
-        }
-        Ok(Some(kept.key))
+        serde_json::from_slice::<Kept>(&read)
+            .ok()
+            .filter(|kept| !kept.key.is_empty())
+            .map(Some)
+            .ok_or_else(|| self.endpoint.refused_itself(MISWRITTEN))
     }
 
-    async fn keep(&self, key: &str) -> Result<(), Failure> {
-        let written = json!({ "key": key }).to_string().into_bytes();
+    async fn keep(&self, kept: &Kept) -> Result<(), Failure> {
+        let written = json!({ "key": kept.key, "made_with": kept.made_with });
         async {
             let name = SharedName::new(KEPT_KEY)?;
             Shared::at(&self.kept)
-                .write(&name, written, KEPT_MODE)
+                .write(&name, written.to_string().into_bytes(), KEPT_MODE)
                 .await
         }
         .await
-        .map_err(|why: Unshared| self.unkept("kept", why))
+        .map_err(|why: Unshared| self.unkept(UNKEPT, &why))
     }
 
-    async fn unkeyed(
-        &self,
-        method: Method,
-        path: &str,
-        body: Option<&Value>,
-    ) -> Result<Response, Failure> {
+    async fn unkeyed(&self, path: &str) -> Result<Response, Failure> {
         self.endpoint
-            .send(&Self::asked(&self.endpoint, method, path, body, Vec::new()))
+            .send(&Self::asked(
+                &self.endpoint,
+                Method::Get,
+                path,
+                None,
+                Vec::new(),
+            ))
+            .await
+    }
+
+    async fn handed(&self, path: &str, account: &Value) -> Result<Response, Failure> {
+        self.endpoint
+            .hand(&Self::asked(
+                &self.endpoint,
+                Method::Post,
+                path,
+                Some(account),
+                Vec::new(),
+            ))
             .await
     }
 
@@ -234,17 +338,13 @@ impl DroppedNeedle {
         }
     }
 
-    /// Make DroppedNeedle's first run as the adapter's administrator where nobody has, or
-    /// sign in as it, have DroppedNeedle make a key with full access, point it at the
-    /// MusicBrainz mirror where the adapter was given one, and keep that key.
-    async fn established(&self) -> Result<String, Failure> {
-        let password = self.held.key().map_err(|why| {
-            self.endpoint.refused(&format!(
-                "this adapter holds no password for DroppedNeedle's administrator: {why}"
-            ))
-        })?;
+    /// Make DroppedNeedle's first run as the adapter's administrator with `password` where
+    /// nobody has, or sign in as it, point DroppedNeedle at the MusicBrainz mirror where the
+    /// adapter was given one, have it make a key with full access, keep that key, and have
+    /// each other key made for this adapter revoked.
+    async fn established(&self, password: &str) -> Result<String, Failure> {
         let status: SetupStatus = {
-            let response = self.unkeyed(Method::Get, SETUP_STATUS, None).await?;
+            let response = self.unkeyed(SETUP_STATUS).await?;
             self.endpoint
                 .decode(&response, "DroppedNeedle's first run could not be read")?
         };
@@ -255,39 +355,33 @@ impl DroppedNeedle {
         });
         let response = if status.setup_required {
             if status.code_required {
-                return Err(self.endpoint.refused(ASKS_FOR_A_CODE));
+                return Err(self.endpoint.refused_itself(ASKS_FOR_A_CODE));
             }
-            self.unkeyed(Method::Post, SETUP, Some(&signing)).await?
+            let response = self.handed(SETUP, &signing).await?;
+            if response.is_success() {
+                self.signing.given(&[ACTING_AS, password]);
+            }
+            response
         } else {
-            let response = self.unkeyed(Method::Post, LOGIN, Some(&signing)).await?;
+            let response = self
+                .signing
+                .presenting(&[ACTING_AS, password], self.handed(LOGIN, &signing), judged)
+                .await
+                .unwrap_or_else(|held| Err(self.endpoint.held(held)))?;
             if response.status == REFUSED_SIGN_IN {
-                return Err(self.endpoint.refused(SIGNED_IN_ELSEWHERE));
+                return Err(self.endpoint.refused_itself(SIGNED_IN_ELSEWHERE));
             }
             response
         };
-        let session: Session = self
+        let session: SignedIn = self
             .endpoint
             .decode(&response, "DroppedNeedle's session could not be read")?;
         let Some(session) = session.token.filter(|token| !token.is_empty()) else {
-            return Err(self.endpoint.refused("DroppedNeedle gave no session"));
+            return Err(self
+                .endpoint
+                .refused_itself("DroppedNeedle gave no session"));
         };
         let bearer = (AUTHORIZATION.to_owned(), format!("Bearer {session}"));
-        let made = self
-            .endpoint
-            .send(&Self::asked(
-                &self.endpoint,
-                Method::Post,
-                API_KEYS,
-                Some(&json!({ "name": ACTING_AS, "scope": FULL_ACCESS, "expiry": NEVER })),
-                vec![bearer.clone()],
-            ))
-            .await?;
-        let made: Session = self
-            .endpoint
-            .decode(&made, "the key DroppedNeedle made could not be read")?;
-        let Some(key) = made.token.filter(|token| !token.is_empty()) else {
-            return Err(self.endpoint.refused("DroppedNeedle made no key"));
-        };
         if let Some(mirror) = &self.mirror {
             let pointed = self
                 .endpoint
@@ -301,20 +395,87 @@ impl DroppedNeedle {
                         "rate_limit": UNLIMITED,
                         "community_acknowledged": false,
                     })),
-                    vec![bearer],
+                    vec![bearer.clone()],
                 ))
                 .await?;
             self.endpoint.expect_success(&pointed)?;
         }
-        self.keep(&key).await?;
-        Ok(key)
+        let made = self
+            .endpoint
+            .send(&Self::asked(
+                &self.endpoint,
+                Method::Post,
+                API_KEYS,
+                Some(&json!({ "name": ACTING_AS, "scope": FULL_ACCESS, "expiry": NEVER })),
+                vec![bearer.clone()],
+            ))
+            .await?;
+        let made: Made = self
+            .endpoint
+            .decode(&made, "the key DroppedNeedle made could not be read")?;
+        if made.token.is_empty() {
+            return Err(self.endpoint.refused_itself("DroppedNeedle made no key"));
+        }
+        let kept = Kept {
+            made_with: made_with(&made.token, password),
+            key: made.token,
+        };
+        self.keep(&kept).await?;
+        self.revoked_but(&made.key.id, &bearer).await?;
+        Ok(kept.key)
     }
 
-    async fn key(&self) -> Result<String, Failure> {
-        match self.kept_key().await? {
-            Some(key) => Ok(key),
-            None => self.established().await,
+    /// Have DroppedNeedle revoke each key made for this adapter but the one `id` names.
+    async fn revoked_but(&self, id: &str, bearer: &(String, String)) -> Result<(), Failure> {
+        let listed = self
+            .endpoint
+            .send(&Self::asked(
+                &self.endpoint,
+                Method::Get,
+                API_KEYS,
+                None,
+                vec![bearer.clone()],
+            ))
+            .await?;
+        let listed: Keys = self
+            .endpoint
+            .decode(&listed, "the keys DroppedNeedle holds could not be read")?;
+        for stale in listed
+            .keys
+            .iter()
+            .filter(|key| key.is_ours() && key.id != id)
+        {
+            let revoked = self
+                .endpoint
+                .send(&Self::asked(
+                    &self.endpoint,
+                    Method::Delete,
+                    &format!("{API_KEYS}/{}", stale.id),
+                    None,
+                    vec![bearer.clone()],
+                ))
+                .await?;
+            if revoked.status != GONE {
+                self.endpoint.expect_success(&revoked)?;
+            }
         }
+        Ok(())
+    }
+
+    /// The key made with the password held now, made where none was.
+    async fn key(&self) -> Result<String, Failure> {
+        let password = self
+            .held
+            .key()
+            .map_err(|_| self.endpoint.refused_itself(NO_PASSWORD))?;
+        self.signed
+            .open(&[ACTING_AS, &password], None, async {
+                match self.kept().await? {
+                    Some(kept) if kept.made_with == made_with(&kept.key, &password) => Ok(kept.key),
+                    _ => self.established(&password).await,
+                }
+            })
+            .await
     }
 
     async fn call(
@@ -378,10 +539,10 @@ impl DroppedNeedle {
     }
 }
 
-fn unsupported(detail: &str) -> Failure {
+fn unsupported(detail: &'static str) -> Failure {
     Failure::Unsupported {
         service: SERVICE.to_owned(),
-        detail: detail.to_owned(),
+        detail: own(detail),
         behind: None,
     }
 }

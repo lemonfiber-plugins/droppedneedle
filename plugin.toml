@@ -1,4 +1,4 @@
-#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/40276df1bf7b7b35db7055c8a9e5ca4a3f33619d/contract/plugin-manifest.schema.json
+#:schema https://raw.githubusercontent.com/lemonfiber/lemonfiber/619c88994064059d41f18dba826a681af3a9a936/contract/plugin-manifest.schema.json
 # DroppedNeedle, which the bundle neither ships nor offers, standing in for Lidarr as the
 # music curator. The adapter this repository builds speaks lemonfiber's indexer.pull,
 # library.curate and music.curate contracts in front of it, through the API key it makes for itself on

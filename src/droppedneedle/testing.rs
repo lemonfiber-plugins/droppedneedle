@@ -10,7 +10,7 @@ use lemonfiber_fixtures::scratch::Scratch;
 use lemonfiber_ports::http::{Method, Request};
 use lemonfiber_ports::service::Failure;
 
-use super::{DroppedNeedle, KEPT_KEY};
+use super::{made_with, DroppedNeedle, KEPT_KEY};
 
 pub const BASE: &str = "http://droppedneedle:8688";
 
@@ -19,6 +19,9 @@ pub const PASSWORD: &str = "fedcba9876543210fedcba9876543210";
 
 /// The key DroppedNeedle made for it.
 pub const KEY: &str = "dnk_0123456789abcdef0123456789abcdef0123456789ab";
+
+/// What DroppedNeedle calls that key by.
+pub const KEY_ID: &str = "key-1";
 
 /// 2026-06-15, the day the tests' clock is stopped on.
 pub const TODAY: u64 = 1_781_481_600;
@@ -47,9 +50,14 @@ pub fn droppedneedle_in(http: &Arc<Fake>, kept: &Scratch) -> DroppedNeedle {
     )
 }
 
+/// What the adapter keeps of `key`, made with [`PASSWORD`].
+pub fn written(key: &str) -> String {
+    serde_json::json!({ "key": key, "made_with": made_with(key, PASSWORD) }).to_string()
+}
+
 /// Keep [`KEY`] in `kept`, as a first run made earlier left it.
 pub fn keyed(kept: &Scratch) {
-    let _ = std::fs::write(kept.path().join(KEPT_KEY), format!("{{\"key\":\"{KEY}\"}}"));
+    let _ = std::fs::write(kept.path().join(KEPT_KEY), written(KEY));
 }
 
 /// A DroppedNeedle that made its key earlier, answering by method and what the URL

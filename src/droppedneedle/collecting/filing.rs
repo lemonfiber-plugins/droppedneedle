@@ -77,13 +77,13 @@ impl DroppedNeedle {
                 return Ok(plan);
             }
             if !UNFINISHED.contains(&plan.state.as_str()) {
-                return Err(self.endpoint.refused(NOT_SAID));
+                return Err(self.endpoint.refused_itself(NOT_SAID));
             }
             if look < LOOKS {
                 tokio::time::sleep(BETWEEN_LOOKS).await;
             }
         }
-        Err(self.endpoint.refused(TOO_SLOW))
+        Err(self.endpoint.refused_itself(TOO_SLOW))
     }
 
     /// Every file the plan `job` names, beneath its folder of `library`, or a refusal where it
@@ -103,16 +103,18 @@ impl DroppedNeedle {
                 )
                 .await?;
             for one in &page.items {
-                files.push(whole(one, library).ok_or_else(|| self.endpoint.refused(NOT_SAID))?);
+                files.push(
+                    whole(one, library).ok_or_else(|| self.endpoint.refused_itself(NOT_SAID))?,
+                );
             }
             match page.next_cursor {
                 Some(next) if cursor.as_ref() != Some(&next) => cursor = Some(next),
-                Some(_) => return Err(self.endpoint.refused(NOT_SAID)),
+                Some(_) => return Err(self.endpoint.refused_itself(NOT_SAID)),
                 None => break,
             }
         }
         if files.is_empty() {
-            return Err(self.endpoint.refused(NOT_SAID));
+            return Err(self.endpoint.refused_itself(NOT_SAID));
         }
         Ok(files)
     }

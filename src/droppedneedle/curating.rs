@@ -171,7 +171,7 @@ impl Client for DroppedNeedle {
         let held: Roots =
             serde_json::from_value(Value::Object(settings.clone())).map_err(|_| {
                 self.endpoint
-                    .refused("DroppedNeedle's library folders could not be read")
+                    .refused_itself("DroppedNeedle's library folders could not be read")
             })?;
         if held
             .library_roots
@@ -184,7 +184,7 @@ impl Client for DroppedNeedle {
         let Some(Value::Array(roots)) = settings.get_mut(ROOTS) else {
             return Err(self
                 .endpoint
-                .refused("DroppedNeedle's library folders could not be read"));
+                .refused_itself("DroppedNeedle's library folders could not be read"));
         };
         roots.push(json!({
             "id": folder.path,

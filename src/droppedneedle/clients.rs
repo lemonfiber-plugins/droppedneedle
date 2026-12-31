@@ -2,6 +2,7 @@
 //! hold, each answering by the protocol it is spoken to in. New downloads go to `SABnzbd`
 //! where it is set and on, else to `NZBGet`; DroppedNeedle downloads no torrents.
 
+use lemonfiber_adapter_kit::presented;
 use lemonfiber_ports::http::Method;
 use lemonfiber_ports::service::{
     Category, ClientProbe, Credential, DownloadClient, Failure, RegisteredClient,
@@ -46,6 +47,16 @@ enum Slot {
     Nzbget,
 }
 
+const DOWNLOADS_THROUGH: &str =
+    "DroppedNeedle downloads from Usenet alone, through SABnzbd or NZBGet";
+
+const NOT_HANDED_THE_FOLDER: &str = "DroppedNeedle imports what a download client finished from \
+     the folder its downloads complete into, which a newer lemonfiber hands it";
+
+const NO_SUCH_CLIENT: &str = "DroppedNeedle holds no such download client";
+
+const SETS_CATEGORY_ALONE: &str = "DroppedNeedle sets only the category of a download client";
+
 impl Slot {
     const ALL: [Self; 2] = [Self::Sabnzbd, Self::Nzbget];
 
@@ -74,10 +85,11 @@ impl Slot {
         }
     }
 
+    /// What is said of a client handed over with another credential than it signs in with.
     const fn signs_in(self) -> &'static str {
         match self {
-            Self::Sabnzbd => "with an API key",
-            Self::Nzbget => "with a username and password",
+            Self::Sabnzbd => "DroppedNeedle signs in to SABnzbd with an API key alone",
+            Self::Nzbget => "DroppedNeedle signs in to NZBGet with a username and password alone",
         }
     }
 
@@ -136,9 +148,7 @@ fn text<'a>(settings: &'a Map<String, Value>, field: &str) -> &'a str {
 fn told(client: &DownloadClient) -> Result<(Slot, Map<String, Value>), Failure> {
     let protocol = &client.protocol.0;
     let Some(slot) = Slot::named(protocol) else {
-        return Err(unsupported(&format!(
-            "DroppedNeedle downloads from Usenet alone, through SABnzbd or NZBGet, so not through {protocol}"
-        )));
+        return Err(unsupported(DOWNLOADS_THROUGH));
     };
     let mut told = Map::new();
     match (slot, &client.credential) {
@@ -149,13 +159,7 @@ fn told(client: &DownloadClient) -> Result<(Slot, Map<String, Value>), Failure> 
             told.insert(USERNAME.to_owned(), json!(username));
             told.insert(slot.secret().to_owned(), json!(password));
         }
-        _ => {
-            return Err(unsupported(&format!(
-                "DroppedNeedle signs in to {} {} alone",
-                slot.name(),
-                slot.signs_in()
-            )))
-        }
+        _ => return Err(unsupported(slot.signs_in())),
     }
     told.insert(
         URL.to_owned(),
@@ -166,10 +170,7 @@ fn told(client: &DownloadClient) -> Result<(Slot, Map<String, Value>), Failure> 
         .as_deref()
         .filter(|folder| !folder.is_empty())
     else {
-        return Err(unsupported(&format!(
-            "DroppedNeedle imports what {} finished from the folder its downloads complete into, which a newer lemonfiber hands it",
-            slot.name()
-        )));
+        return Err(unsupported(NOT_HANDED_THE_FOLDER));
     };
     told.insert(CATEGORY.to_owned(), json!(client.category.value));
     told.insert(DOWNLOADS_MOUNT.to_owned(), json!(completed));
@@ -179,11 +180,14 @@ fn told(client: &DownloadClient) -> Result<(Slot, Map<String, Value>), Failure> 
 
 impl DroppedNeedle {
     async fn slot_settings(&self, slot: Slot) -> Result<Map<String, Value>, Failure> {
-        self.read(
-            &slot.settings(),
-            &format!("DroppedNeedle's {} settings could not be read", slot.name()),
-        )
-        .await
+        let settings: Map<String, Value> = self
+            .read(
+                &slot.settings(),
+                &format!("DroppedNeedle's {} settings could not be read", slot.name()),
+            )
+            .await?;
+        presented(text(&settings, slot.secret()));
+        Ok(settings)
     }
 
     /// `slot`'s settings, where DroppedNeedle holds a client there.
@@ -209,11 +213,7 @@ impl DroppedNeedle {
     }
 
     fn slot(&self, id: &str) -> Result<Slot, Failure> {
-        Slot::named(id).ok_or_else(|| {
-            self.endpoint.refused(&format!(
-                "DroppedNeedle holds no download client called {id}"
-            ))
-        })
+        Slot::named(id).ok_or_else(|| self.endpoint.refused_itself(NO_SUCH_CLIENT))
     }
 
     pub(super) async fn register(&self, client: &DownloadClient) -> Result<(), Failure> {
@@ -225,11 +225,13 @@ impl DroppedNeedle {
         let held = self.slot(id)?;
         let (slot, told) = told(client)?;
         if slot != held {
-            return Err(self.endpoint.refused(&format!(
-                "DroppedNeedle holds its {} client as {}, not as {id}",
+            return Err(self.endpoint.refused_in_parts(&[
+                "DroppedNeedle holds its ",
                 slot.name(),
-                slot.id()
-            )));
+                " client as ",
+                slot.id(),
+                " alone",
+            ]));
         }
         self.changed(slot, told).await
     }
@@ -242,15 +244,14 @@ impl DroppedNeedle {
     ) -> Result<(), Failure> {
         let slot = self.slot(id)?;
         if field != CATEGORY && !field.ends_with(CATEGORY_SUFFIX) {
-            return Err(unsupported(&format!(
-                "DroppedNeedle sets only the category of a download client, not its {field}"
-            )));
+            return Err(unsupported(SETS_CATEGORY_ALONE));
         }
         let Some(mut settings) = self.held_in(slot).await? else {
-            return Err(self.endpoint.refused(&format!(
-                "DroppedNeedle holds no {} to set the category of",
-                slot.name()
-            )));
+            return Err(self.endpoint.refused_in_parts(&[
+                "DroppedNeedle holds no ",
+                slot.name(),
+                " to set the category of",
+            ]));
         };
         settings.insert(CATEGORY.to_owned(), json!(value.unwrap_or(slot.unfiled())));
         self.save(slot, settings).await

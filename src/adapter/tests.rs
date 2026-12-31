@@ -1,15 +1,18 @@
 use std::sync::Arc;
 
 use axum::body::Body;
-use axum::http::{header, Request, StatusCode};
-use lemonfiber_adapter_kit::testing::unborne;
+use axum::http::{header, HeaderValue, Request, StatusCode};
+use lemonfiber_adapter_kit::testing::{request, unborne};
 use lemonfiber_contract::adapter::{about_path, ready_path, About};
 use lemonfiber_contract::capabilities::music;
+use lemonfiber_contract::wire::{ACT, OPERATORS};
 use lemonfiber_fixtures::http::{Answer, Fake};
 use tower::ServiceExt as _;
 
 use super::{about, kit, DIGEST, RELEASE, UPSTREAM};
-use crate::droppedneedle::testing::{answering, droppedneedle_in, json, kept, BASE, KEY};
+use crate::droppedneedle::testing::{
+    answering, droppedneedle_in, json, kept, sent, status, BASE, KEY,
+};
 use crate::droppedneedle::DroppedNeedle;
 use lemonfiber_ports::http::Method;
 
@@ -227,4 +230,32 @@ async fn it_is_ready_while_droppedneedle_answers_its_api_to_the_key_it_made() {
             (StatusCode::OK, b"false".as_slice())
         );
     }
+}
+
+#[tokio::test]
+async fn an_act_of_the_operators_presents_a_refused_password_once_more() {
+    let http = Fake::by_route_in_turn(vec![
+        (Method::Get, "/api/v3/auth/setup/status", json("{}")),
+        (Method::Post, "/api/v3/auth/login", status(401, "")),
+    ]);
+    let kept = kept();
+    let router = kit(a_key(), Arc::new(droppedneedle_in(&http, &kept))).router();
+    let mut presented = Vec::new();
+    for is_the_operators in [false, false, true, false] {
+        let mut asked = request("POST", PROFILES, Some(&a_key()), "{}");
+        if is_the_operators {
+            asked
+                .headers_mut()
+                .insert(ACT, HeaderValue::from_static(OPERATORS));
+        }
+        let Ok(response) = router.clone().oneshot(asked).await;
+        assert!(!response.status().is_success());
+        presented.push(
+            sent(&http)
+                .iter()
+                .filter(|one| *one == "Post /api/v3/auth/login")
+                .count(),
+        );
+    }
+    assert_eq!(presented, [1, 1, 2, 2]);
 }

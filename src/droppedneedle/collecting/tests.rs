@@ -7,7 +7,7 @@ use lemonfiber_ports::service::{
 use serde_json::json;
 
 use super::{
-    NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NOT_SAID, NO_ROOT, NO_SUCH_METADATA,
+    NOT_ASKED, NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NOT_SAID, NO_ROOT, NO_SUCH_METADATA,
     NO_SUCH_PAGE, NO_SUCH_QUALITY, SEARCHES_ALL,
 };
 use crate::droppedneedle::testing::{
@@ -387,7 +387,7 @@ async fn an_album_is_asked_for_by_its_names_and_answered_as_it_then_stands() {
 }
 
 #[tokio::test]
-async fn an_ask_it_does_not_record_is_refused_in_its_words() {
+async fn an_ask_it_does_not_record_is_refused_with_its_reason() {
     let (droppedneedle, _, _kept) = answering(with(vec![
         (Method::Get, "/basic", json(OK_COMPUTER_HEADER)),
         (
@@ -395,7 +395,7 @@ async fn an_ask_it_does_not_record_is_refused_in_its_words() {
             "/api/v3/requests/albums",
             status(
                 202,
-                r#"{"success":false,"message":"Your request quota is used up"}"#,
+                r#"{"success":false,"message":"Request could not be recorded"}"#,
             ),
         ),
     ]));
@@ -405,7 +405,7 @@ async fn an_ask_it_does_not_record_is_refused_in_its_words() {
                 .request(&ask(MusicUnit::Album, OK_COMPUTER))
                 .await
         ),
-        Some("Your request quota is used up".to_owned())
+        Some(format!("{NOT_ASKED}: Request could not be recorded"))
     );
 }
 
