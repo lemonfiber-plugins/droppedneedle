@@ -7,7 +7,7 @@
     "headers": {"content-type": "application/json"},
     "json": {
       "found": [
-        {"by": "Weyron", "cover": null, "format": null, "name": "Carformance", "reference": "9c6480df-1515-45fd-a3f3-a140ba2485c3", "state": "may-ask", "year": 2021},
+        {"by": "Weyron", "cover": null, "format": null, "name": "Carformance", "reference": "<redacted>", "state": "may-ask", "year": 2021},
         {"by": "Susan Howe", "cover": null, "format": null, "name": "Concordance", "reference": "c684a8bb-fa16-4e25-a096-5f1c6f654b87", "state": "may-ask", "year": 2021},
         {"by": "Trio Violon", "cover": null, "format": null, "name": "La concordance des temps", "reference": "965411cf-1d5c-4c86-9ebe-22b44079f181", "state": "may-ask", "year": 1991},
         {"by": "Frisque Concordance", "cover": null, "format": null, "name": "Spellings", "reference": "0459b0db-439f-4a72-8aae-d6f46ca47cc8", "state": "may-ask", "year": 1993},

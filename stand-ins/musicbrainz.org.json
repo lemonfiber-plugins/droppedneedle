@@ -392,6 +392,227 @@
           }
         ]
       }
+    },
+    {
+      "method": "GET",
+      "path": "/ws/2/release-group/9c6480df-1515-45fd-a3f3-a140ba2485c3",
+      "status": 200,
+      "body": {
+        "tags": [],
+        "disambiguation": "",
+        "artist-credit": [
+          {
+            "name": "Weyron",
+            "artist": {
+              "disambiguation": "",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "tags": [
+                {
+                  "name": "hungarian",
+                  "count": 1
+                },
+                {
+                  "name": "hungary",
+                  "count": 1
+                },
+                {
+                  "name": "magyar",
+                  "count": 1
+                }
+              ],
+              "name": "Weyron",
+              "country": "HU",
+              "sort-name": "Weyron",
+              "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+              "type": "Person"
+            },
+            "joinphrase": " feat. "
+          },
+          {
+            "joinphrase": " & ",
+            "artist": {
+              "country": "HU",
+              "disambiguation": "Hungarian rapper",
+              "tags": [
+                {
+                  "name": "hungarian",
+                  "count": 1
+                },
+                {
+                  "count": 1,
+                  "name": "hungarian rap"
+                },
+                {
+                  "name": "hungary",
+                  "count": 1
+                },
+                {
+                  "count": 1,
+                  "name": "magyar"
+                }
+              ],
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "name": "T. Danny",
+              "sort-name": "T. Danny",
+              "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+              "type": "Person"
+            },
+            "name": "T. Danny"
+          },
+          {
+            "name": "KKevin",
+            "artist": {
+              "country": "HU",
+              "tags": [
+                {
+                  "count": 1,
+                  "name": "hip hop"
+                }
+              ],
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "disambiguation": "Hungarian new school hip-hop rapper",
+              "name": "KKevin",
+              "sort-name": "KKevin",
+              "type": "Person",
+              "id": "36eb3876-16be-4814-b923-9dc11e555c81"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "secondary-types": [],
+        "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+        "id": "9c6480df-1515-45fd-a3f3-a140ba2485c3",
+        "relations": [],
+        "secondary-type-ids": [],
+        "releases": [
+          {
+            "packaging": "None",
+            "date": "2021-09-29",
+            "release-events": [
+              {
+                "date": "2021-09-29",
+                "area": {
+                  "sort-name": "[Worldwide]",
+                  "iso-3166-1-codes": [
+                    "XW"
+                  ],
+                  "type": null,
+                  "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "[Worldwide]"
+                }
+              }
+            ],
+            "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+            "title": "Carformance",
+            "barcode": "0024606466442",
+            "disambiguation": "",
+            "tags": [],
+            "text-representation": {
+              "language": "hun",
+              "script": "Latn"
+            },
+            "status": "Official",
+            "country": "XW",
+            "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+            "artist-credit": [
+              {
+                "name": "Weyron",
+                "joinphrase": " feat. ",
+                "artist": {
+                  "type": "Person",
+                  "id": "d58cc65a-ffeb-4197-a93a-f75524983d06",
+                  "sort-name": "Weyron",
+                  "name": "Weyron",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "tags": [
+                    {
+                      "count": 1,
+                      "name": "hungarian"
+                    },
+                    {
+                      "count": 1,
+                      "name": "hungary"
+                    },
+                    {
+                      "count": 1,
+                      "name": "magyar"
+                    }
+                  ],
+                  "disambiguation": "",
+                  "country": "HU"
+                }
+              },
+              {
+                "artist": {
+                  "country": "HU",
+                  "name": "T. Danny",
+                  "tags": [
+                    {
+                      "count": 1,
+                      "name": "hungarian"
+                    },
+                    {
+                      "count": 1,
+                      "name": "hungarian rap"
+                    },
+                    {
+                      "count": 1,
+                      "name": "hungary"
+                    },
+                    {
+                      "name": "magyar",
+                      "count": 1
+                    }
+                  ],
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "Hungarian rapper",
+                  "type": "Person",
+                  "id": "8465dedb-3e3b-4dbd-958e-cfe9fd029cf3",
+                  "sort-name": "T. Danny"
+                },
+                "joinphrase": " & ",
+                "name": "T. Danny"
+              },
+              {
+                "name": "KKevin",
+                "joinphrase": "",
+                "artist": {
+                  "tags": [
+                    {
+                      "count": 1,
+                      "name": "hip hop"
+                    }
+                  ],
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "Hungarian new school hip-hop rapper",
+                  "name": "KKevin",
+                  "country": "HU",
+                  "sort-name": "KKevin",
+                  "type": "Person",
+                  "id": "36eb3876-16be-4814-b923-9dc11e555c81"
+                }
+              }
+            ],
+            "media": [
+              {
+                "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+                "format": "Digital Media",
+                "position": 1,
+                "id": "e9602283-5b66-3ed7-9013-79777ef2039e",
+                "track-count": 1,
+                "title": ""
+              }
+            ],
+            "id": "bfd6dcdd-c7b7-4f71-8253-34f01a9576e0",
+            "quality": "normal"
+          }
+        ],
+        "first-release-date": "2021-09-29",
+        "title": "Carformance",
+        "primary-type": "Single"
+      }
     }
   ]
 }

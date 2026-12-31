@@ -44,28 +44,33 @@ const REVISION: &str = "policy_revision";
 
 const ROOTS: &str = "library_roots";
 
-const MUSIC_ALONE: &str = "DroppedNeedle curates music alone";
+pub(super) const MUSIC_ALONE: &str = "DroppedNeedle curates music alone";
 
-const NO_FORMATS: &str = "DroppedNeedle holds no custom formats";
+pub(super) const NO_FORMATS: &str = "DroppedNeedle holds no custom formats";
 
-const NO_UPGRADES: &str = "DroppedNeedle's upgrades are asked for album by album, by its own id";
+pub(super) const NO_UPGRADES: &str =
+    "DroppedNeedle's upgrades are asked for album by album, by its own id";
 
-const NO_HARDLINKS: &str = "DroppedNeedle's API says nothing of whether it imports by hard link";
+pub(super) const NO_HARDLINKS: &str =
+    "DroppedNeedle's API says nothing of whether it imports by hard link";
 
-const NO_RECORDS: &str = "DroppedNeedle carries no records to or from another curator";
+pub(super) const NO_RECORDS: &str = "DroppedNeedle carries no records to or from another curator";
 
-const NO_FORMAT_CHOICE: &str = "DroppedNeedle's download policy is set in its own settings";
+pub(super) const NO_FORMAT_CHOICE: &str =
+    "DroppedNeedle's download policy is set in its own settings";
 
-const NO_QUEUE: &str = "DroppedNeedle's API answers no queue in the shape a download client's is";
+pub(super) const NO_QUEUE: &str =
+    "DroppedNeedle's API answers no queue in the shape a download client's is";
 
-const NO_RELEASES: &str = "DroppedNeedle's API answers no release it would grab without searching";
+pub(super) const NO_RELEASES: &str =
+    "DroppedNeedle's API answers no release it would grab without searching";
 
-const NOT_RECOUNTED: &str = "DroppedNeedle posts nothing it does to an address";
+pub(super) const NOT_RECOUNTED: &str = "DroppedNeedle posts nothing it does to an address";
 
 const PROWLARR_UNCOUNTED: &str =
     "DroppedNeedle searches through Prowlarr, whose indexers its API does not count";
 
-const NO_REGRAB: &str =
+pub(super) const NO_REGRAB: &str =
     "DroppedNeedle's API names no release a dropped download could be grabbed again by";
 
 impl DroppedNeedle {

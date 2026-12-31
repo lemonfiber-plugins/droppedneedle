@@ -7,8 +7,8 @@ use lemonfiber_ports::service::{
 use serde_json::json;
 
 use super::{
-    NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NO_ROOT, NO_SUCH_METADATA, NO_SUCH_PAGE,
-    NO_SUCH_QUALITY, SEARCHES_ALL,
+    NOT_HELD, NOT_IN_THE_CATALOGUE, NOT_ITS_ROOT, NOT_SAID, NO_ROOT, NO_SUCH_METADATA,
+    NO_SUCH_PAGE, NO_SUCH_QUALITY, SEARCHES_ALL,
 };
 use crate::droppedneedle::testing::{
     answering, json, posted, refusal, sent, status, unsupported_for, OK_COMPUTER, RADIOHEAD,
@@ -741,4 +741,70 @@ async fn an_artist_held_but_not_followed_is_not_unfollowed_and_one_neither_is_re
         refusal(droppedneedle.remove(MusicUnit::Artist, RADIOHEAD).await),
         Some(NOT_HELD.to_owned())
     );
+}
+
+#[tokio::test]
+async fn an_album_it_holds_no_track_of_has_no_file() {
+    for held in [
+        r#"{"album_id":null,"in_library":false,"track_count":0}"#,
+        r#"{"album_id":"local-1","in_library":false,"track_count":0}"#,
+    ] {
+        let (droppedneedle, _http, _kept) = answering(vec![(Method::Get, "/status", json(held))]);
+        assert_eq!(
+            droppedneedle
+                .files(MusicUnit::Album, OK_COMPUTER)
+                .await
+                .ok(),
+            Some(Vec::new()),
+            "{held}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn an_artist_with_no_album_a_removal_names_has_no_file_and_one_listed_in_part_is_not_known() {
+    let followed = RADIOHEAD_HEADER.replace(r#""followed":false"#, r#""followed":true"#);
+    for (owned, none) in [
+        (r#"{"items":[],"complete":true}"#, true),
+        (r#"{"items":[{"id":"not-one"}],"complete":true}"#, true),
+        (r#"{"items":[],"complete":false}"#, false),
+    ] {
+        let (droppedneedle, http, _kept) = answering(vec![
+            (Method::Get, "/owned-releases", json(owned)),
+            (Method::Get, "/api/v3/artists/a74b1b7f", json(&followed)),
+        ]);
+        let files = droppedneedle.files(MusicUnit::Artist, RADIOHEAD).await;
+        assert_eq!(files.is_ok(), none, "{owned}");
+        assert_eq!(
+            refusal(files),
+            (!none).then(|| NOT_SAID.to_owned()),
+            "{owned}"
+        );
+        assert!(sent(&http).iter().all(|one| one.starts_with("Get ")));
+    }
+}
+
+#[tokio::test]
+async fn an_artist_neither_followed_nor_held_and_a_reference_that_is_no_id_have_no_file() {
+    let (droppedneedle, http, _kept) = answering(vec![(
+        Method::Get,
+        "/api/v3/artists/a74b1b7f",
+        vec![
+            Answer::reply(200, RADIOHEAD_HEADER.to_owned()),
+            Answer::reply(404, String::new()),
+        ],
+    )]);
+    for (unit, reference) in [
+        (MusicUnit::Artist, RADIOHEAD),
+        (MusicUnit::Artist, RADIOHEAD),
+        (MusicUnit::Artist, "conformance"),
+        (MusicUnit::Album, "conformance"),
+    ] {
+        assert_eq!(
+            droppedneedle.files(unit, reference).await.ok(),
+            Some(Vec::new()),
+            "{unit:?} {reference}"
+        );
+    }
+    assert_eq!(sent(&http).len(), 2);
 }

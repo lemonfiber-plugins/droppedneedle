@@ -6,7 +6,7 @@
     "status": 200,
     "headers": {"content-type": "application/json"},
     "json": [
-      {"id": "/data/conformance", "path": "/data/conformance"}
+      {"id": "<redacted>", "path": "<redacted>"}
     ]
   }
 }

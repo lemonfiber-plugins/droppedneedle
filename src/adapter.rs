@@ -3,9 +3,10 @@
 use std::sync::Arc;
 
 use lemonfiber_adapter_kit::{Kit, Readiness};
-use lemonfiber_contract::adapter::{About, Release};
+use lemonfiber_contract::adapter::{About, Release, Statement};
 use lemonfiber_contract::capabilities::{indexer, library, music};
 
+use crate::droppedneedle::offering::SPEAKS;
 use crate::droppedneedle::DroppedNeedle;
 
 /// Where DroppedNeedle answers, by its service id and the port it listens on.
@@ -18,34 +19,24 @@ pub const PASSWORD: &str = "admin_password";
 /// The upstream this adapter fronts, as its project names itself.
 pub const UPSTREAM: &str = "DroppedNeedle";
 
-/// The minor of `music.curate` it answers up to: the one `remove` is declared from.
-pub const MUSIC_MINOR: u32 = 1;
-
 include!(concat!(env!("OUT_DIR"), "/fronted.rs"));
 
-/// What this adapter says it is: the contracts it speaks and the release it supports.
-#[must_use]
-pub fn about() -> About {
-    About {
-        speaks: vec![
-            lemonfiber_contract::spoken(indexer::pull::CAPABILITY, indexer::pull::MAJOR),
-            lemonfiber_contract::spoken_at(
-                library::curate::CAPABILITY,
-                library::curate::MAJOR,
-                lemonfiber_ports::service::TEXT_IDS,
-            ),
-            lemonfiber_contract::spoken_at(
-                music::curate::CAPABILITY,
-                music::curate::MAJOR,
-                MUSIC_MINOR,
-            ),
-        ],
-        upstream: UPSTREAM.to_owned(),
+/// What this adapter states of itself: what it speaks and offers, and the release it supports.
+fn statement() -> Statement {
+    Statement {
+        speaks: SPEAKS,
+        upstream: UPSTREAM,
         releases: vec![Release {
             version: RELEASE.to_owned(),
             digest: DIGEST.to_owned(),
         }],
     }
+}
+
+/// What this adapter says it is.
+#[must_use]
+pub fn about() -> About {
+    statement().about()
 }
 
 /// The contracts, served from `droppedneedle` under `key`, ready once DroppedNeedle
@@ -57,7 +48,7 @@ pub fn kit(key: String, droppedneedle: Arc<DroppedNeedle>) -> Kit {
         let asked = Arc::clone(&asked);
         Box::pin(async move { asked.answers().await })
     });
-    Kit::new(key, about())
+    Kit::new(key, statement())
         .ready_when(ready)
         .serving(indexer::pull::served(Arc::clone(&droppedneedle)))
         .serving(library::curate::served(Arc::clone(&droppedneedle)))

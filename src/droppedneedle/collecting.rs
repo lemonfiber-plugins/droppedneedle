@@ -16,6 +16,8 @@ use super::wire::{
 };
 use super::{unsupported, DroppedNeedle};
 
+mod filing;
+
 const SEARCH: &str = "/api/v3/search";
 
 const FOLLOWING: &str = "/api/v3/following/artists";
@@ -64,6 +66,8 @@ const NO_ROOT: &str = "it holds no library folder it manages by itself, so it fi
 const SEARCHES_ALL: &str = "DroppedNeedle searches for everything it is asked for";
 
 const NOT_HELD: &str = "it holds no such album or artist";
+
+const NOT_SAID: &str = "it does not say where the files of what it holds are";
 
 impl DroppedNeedle {
     /// The first library folder DroppedNeedle manages by itself, where a download is filed.
@@ -217,15 +221,55 @@ impl DroppedNeedle {
         Ok(())
     }
 
+    /// What the library holds of the album `reference` names.
+    async fn standing(&self, reference: &str) -> Result<Status, Failure> {
+        self.read(
+            &format!("/api/v3/library/albums/{reference}/status"),
+            "what the library holds of the album could not be read",
+        )
+        .await
+    }
+
+    /// The albums of the artist `reference` names that the library holds.
+    async fn owned(&self, reference: &str) -> Result<Owned, Failure> {
+        self.read(
+            &format!("/api/v3/artists/{reference}/owned-releases"),
+            "the artist's albums the library holds could not be read",
+        )
+        .await
+    }
+
+    /// DroppedNeedle's own id for the album `reference` names, where the library holds a file
+    /// of it.
+    async fn holding_files(&self, reference: &str) -> Result<Option<String>, Failure> {
+        let status = self.standing(reference).await?;
+        Ok(status.album_id.filter(|_| status.track_count != Some(0)))
+    }
+
+    /// DroppedNeedle's own id for each album removing the artist `reference` names removes a
+    /// file of.
+    async fn holding_files_of(&self, reference: &str) -> Result<Vec<String>, Failure> {
+        let Some(artist) = self.artist(reference).await? else {
+            return Ok(Vec::new());
+        };
+        if !artist.followed && !artist.in_library {
+            return Ok(Vec::new());
+        }
+        let owned = self.owned(reference).await?;
+        if !owned.complete {
+            return Err(self.endpoint.refused(NOT_SAID));
+        }
+        let mut held = Vec::new();
+        for album in owned.items.iter().filter(|album| an_mbid(&album.id)) {
+            held.extend(self.holding_files(&album.id).await?);
+        }
+        Ok(held)
+    }
+
     /// Remove the album `reference` names with its files, or take back the ask for it where
     /// the library does not hold it; false where neither is there.
     async fn removed_album(&self, reference: &str) -> Result<bool, Failure> {
-        let status: Status = self
-            .read(
-                &format!("/api/v3/library/albums/{reference}/status"),
-                "what the library holds of the album could not be read",
-            )
-            .await?;
+        let status = self.standing(reference).await?;
         if let Some(id) = status.album_id {
             let shelved: Shelved = self
                 .read(
@@ -277,12 +321,7 @@ impl DroppedNeedle {
             )
             .await?;
         }
-        let owned: Owned = self
-            .read(
-                &format!("/api/v3/artists/{reference}/owned-releases"),
-                "the artist's albums the library holds could not be read",
-            )
-            .await?;
+        let owned = self.owned(reference).await?;
         for album in owned.items {
             if an_mbid(&album.id) {
                 self.removed_album(&album.id).await?;
@@ -443,6 +482,21 @@ impl MusicCurating for DroppedNeedle {
             Ok(())
         } else {
             Err(self.endpoint.refused(NOT_HELD))
+        }
+    }
+
+    async fn files(&self, unit: MusicUnit, reference: &str) -> Result<Vec<String>, Failure> {
+        if !an_mbid(reference) {
+            return Ok(Vec::new());
+        }
+        let held: Vec<String> = match unit {
+            MusicUnit::Album => self.holding_files(reference).await?.into_iter().collect(),
+            MusicUnit::Artist => self.holding_files_of(reference).await?,
+        };
+        if held.is_empty() {
+            Ok(held)
+        } else {
+            self.filed(&held).await
         }
     }
 }

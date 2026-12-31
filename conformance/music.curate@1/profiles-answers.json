@@ -12,7 +12,7 @@
       "quality": [
         {"id": 1, "name": "mp3_320 to lossless"}
       ],
-      "root_folders": ["/data/conformance"],
+      "root_folders": ["<redacted>"],
       "units": ["album", "artist"]
     }
   }

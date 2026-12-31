@@ -22,7 +22,16 @@ searches for at once. Asking for an artist follows it with its later albums fetc
 and asks in one batch for every album of its discography already out that the library
 neither holds nor has asked for. Removing an album deletes it and its files, or takes
 back the ask where the library does not hold it yet; removing an artist unfollows it
-and removes every album of it the library holds.
+and removes every album of it the library holds. Its files move to DroppedNeedle's recycle
+bin, a `.recycle` folder in the library folder unless another is set, and take up the same
+space there until DroppedNeedle empties it.
+
+Asked where the files are that removing an album or an artist deletes, the adapter names
+each one. DroppedNeedle says where a file is only in the preview of what organizing an
+album would change, so the adapter has it make that preview, reads the files from it and
+discards it. The preview changes no file, and stays listed as cancelled in DroppedNeedle's
+history of its library management. Where DroppedNeedle makes none in eight seconds, or
+leaves a file out, the adapter answers that it is not known where they are.
 
 DroppedNeedle files every download into the first of its library folders it manages by
 itself, so that folder is the one root folder a request may name. Registering a music

@@ -1,0 +1,10 @@
+{
+  "recorded_from": "ghcr.io/droppedneedle/droppedneedle@sha256:c72e1043697c1653382a71cd54fd55ca8f2b6d6e496bcd2baa3913eb2b184eae",
+  "note": "The same album, neither held nor asked for: refused rather than answered as done.",
+  "request": {"method": "POST", "path": "/lemonfiber/music.curate/v1/remove", "accept": "application/json"},
+  "response": {
+    "status": 500,
+    "headers": {"content-type": "application/problem+json"},
+    "json": {"detail": "it holds no such album or artist", "type": "refused"}
+  }
+}

@@ -295,7 +295,7 @@ async fn a_write_that_does_not_succeed_is_the_refusal_its_status_amounts_to() {
 fn what_it_cannot_do_is_unsupported_and_blamed_on_it() {
     assert!(matches!(
         unsupported("why"),
-        Failure::Unsupported { service, detail } if service == SERVICE && detail == "why"
+        Failure::Unsupported { service, detail, .. } if service == SERVICE && detail == "why"
     ));
 }
 
