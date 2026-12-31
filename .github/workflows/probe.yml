@@ -1,0 +1,86 @@
+name: probe
+on:
+  push:
+    branches: ["probe/**"]
+concurrency:
+  group: probe-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --check
+      - name: Clippy
+        if: "!cancelled()"
+        run: cargo clippy --all-targets --locked --keep-going -- -D warnings
+      - name: Tests
+        if: "!cancelled()"
+        run: cargo test --locked --no-fail-fast
+      - name: The adapter's image
+        if: "!cancelled()"
+        run: docker build -q -t adapter:pr .
+      - name: With real files, what it names against what is gone
+        if: "!cancelled()"
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          python3 .github/probe/really.py "$(basename "$GITHUB_REPOSITORY")" "$RUNNER_TEMP/at"
+      - name: What it asked beyond the stack
+        if: "!cancelled()"
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; cp "$RUNNER_TEMP"/at/seen/*.jsonl "$RUNNER_TEMP/out/"
+          python3 -c 'import json,sys; [print(r["tls"],r["host"],r["method"],r["path"][:200],r["status"],len(r["body"])) for r in map(json.loads,open(sys.argv[1]))]' "$RUNNER_TEMP/out/asked.jsonl"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!cancelled()"
+        with:
+          name: asked
+          path: ${{ runner.temp }}/out
+          retention-days: 3
+  recordings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -q -t adapter:pr .
+      - name: The upstream images plugin.toml pins
+        run: |
+          python3 -c 'import tomllib; print("\n".join(s["image"] + "@" + s["digest"] for s in tomllib.load(open("plugin.toml", "rb"))["service"] if "fronts" not in s))' | xargs -n1 docker pull -q
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lemonfiber/lemonfiber
+          ref: 9a6659fc2a8c1680a4ac20c88f179996641d0b83
+          path: .lemonfiber/core
+          persist-credentials: false
+          submodules: recursive
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: .lemonfiber/core
+      - working-directory: .lemonfiber/core
+        run: cargo build --locked --release -p lemonfiber
+      - name: Every recording, written again with the adapter built from this tree
+        run: .lemonfiber/core/target/release/lemonfiber plugin record . --adapter adapter:pr
+      - name: What changed
+        if: "!cancelled()"
+        run: |
+          git add -A; git diff --cached --stat; git diff --cached --name-status
+          mkdir -p "$RUNNER_TEMP/rec"; git diff --cached --binary > "$RUNNER_TEMP/rec/recorded.patch"
+      - name: Taken a second time, each the same
+        if: "!cancelled()"
+        run: .lemonfiber/core/target/release/lemonfiber plugin record . --check --adapter adapter:pr
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!cancelled()"
+        with:
+          name: recorded
+          path: ${{ runner.temp }}/rec
+          retention-days: 3
